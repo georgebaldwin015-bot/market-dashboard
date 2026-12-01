@@ -5,11 +5,11 @@ setup on an actual chart before acting.*
 *Data source: Yahoo Finance (via yfinance), end-of-day bars. Universe defined in `universe.csv` — edit that file to expand coverage. Sector/industry groupings are derived live from Yahoo Finance and shared with the Daily Market Report tab via `industry_map.py`.*
 ## What's Going On
 
-The market is in a defensive posture, with breadth reading 63% of the scanned universe above its 50-day moving average and 9 distribution days in the past month -- an elevated count worth watching. Zooming out, breadth has been improving over the last 60 sessions (+15.0 pt change in % above the 50-day MA) and roughly flat over the last two weeks (-1.8 pt), while SPY is pulling back (-4.6% over 60 sessions, -1.0% over the last two weeks). Momentum under the surface is leaning long -- 11 name(s) hit a fresh 52-week high today against 6 breaking down to a fresh 52-week low. Health Care is leading, with 53% of its 60 scanned names carrying an RS score of 70+ and 23 clearing a screen outright today, with Energy also showing real strength. It's being driven by names like MRNA, CRL and HUM. With 98 name(s) clearing a screen across 10 sector(s), there's a workable watchlist below -- see Worth Watching for the shortlist tied to today's regime and themes.
+The market is in a defensive posture, with breadth reading 63% of the scanned universe above its 50-day moving average and 9 distribution days in the past month -- an elevated count worth watching. Zooming out, breadth has been improving over the last 60 sessions (+15.2 pt change in % above the 50-day MA) and roughly flat over the last two weeks (-1.8 pt), while SPY is pulling back (-4.6% over 60 sessions, -1.0% over the last two weeks). Momentum under the surface is leaning long -- 11 name(s) hit a fresh 52-week high today against 6 breaking down to a fresh 52-week low. Health Care is leading, with 53% of its 60 scanned names carrying an RS score of 70+ and 23 clearing a screen outright today, with Energy also showing real strength. It's being driven by names like MRNA, CRL and HUM. With 98 name(s) clearing a screen across 10 sector(s), there's a workable watchlist below -- see Worth Watching for the shortlist tied to today's regime and themes.
 
 ## 1. Market Pulse
 
-Market cycle: **Bull** -- equal-weight universe index +5.1% vs its 200-day MA, 50-day MA +3.6% vs the 200-day. Trade normally.
+Market cycle: **Bull** -- equal-weight universe index +5.1% vs its 200-day MA, 50-day MA +3.7% vs the 200-day. Trade normally.
 
 SPY close: 732.92 | 10-day MA: 722.73 | 20-day MA: 737.14
 
@@ -26,7 +26,7 @@ Ranked by breadth of strength (share of each sector's names with an RS score >= 
 
 | Sector | Names Scanned | Median RS | % RS >= 70 | Clearing a Screen |
 |---|---|---|---|---|
-| Health Care | 60 | 75 | 53% | 23 |
+| Health Care | 60 | 76 | 53% | 23 |
 | Energy | 21 | 54 | 43% | 4 |
 | Financials | 70 | 58 | 34% | 24 |
 | Consumer Staples | 30 | 55 | 33% | 9 |
@@ -2524,6 +2524,37 @@ Ranked by breadth of strength (share of each sector's names with an RS score >= 
 
 </details>
 
+### MMM — Industrials [chart](https://www.tradingview.com/chart/?symbol=MMM)
+- Screens passed: A (Trend Template)
+- Setup: VCP contraction (watch for trigger)
+- Pivot (breakout trigger level): 193.14
+- Entry: pivot 193.14 (not yet cleared -- still a live trigger level to watch for)
+- Volume vs 50-day avg: 1.58x
+- ADR%: 2.4% | RS score: 78.0
+- Stage: Stage 2 (Uptrend)
+- Suggested stop reference: Minervini ~7-8% below pivot, or Qullamaggie ~1x ADR below entry (use the tighter of the two)
+
+<details>
+<summary>Why it passed</summary>
+
+**Trend Template: 8/8 criteria met**
+  - ✅ Price above both the 150-day and 200-day MA
+  - ✅ 150-day MA above the 200-day MA
+  - ✅ 200-day MA has been trending up for >= 1 month
+  - ✅ 50-day MA above both the 150-day and 200-day MA
+  - ✅ Price above the 50-day MA
+  - ✅ Price >= 30% above its 52-week low
+  - ✅ Price within 25% of its 52-week high
+  - ✅ RS score >= 70
+  - RS score used: 78.0 (needs >= 70 for criterion 8)
+**Momentum screen (Qullamaggie-style):**
+  - ADR%: 2.4% (needs >= 3.0% volatility to qualify)
+  - RS score: 78.0 (needs >= 80 for this screen)
+  - Riding the trend: yes, above 10/20-EMA
+**VCP heuristic:** volatility (ATR%) and volume have been contracting across the last three 10-day blocks — the pattern Minervini describes as a base tightening ahead of a breakout. Confirm this shape visually on the chart; the heuristic can't see the actual price structure, only the numbers.
+
+</details>
+
 ### DAL — Industrials [chart](https://www.tradingview.com/chart/?symbol=DAL)
 - Screens passed: A (Trend Template)
 - Setup: VCP contraction (watch for trigger)
@@ -2551,37 +2582,6 @@ Ranked by breadth of strength (share of each sector's names with an RS score >= 
   - ADR%: 3.2% (needs >= 3.0% volatility to qualify)
   - RS score: 78.0 (needs >= 80 for this screen)
   - Riding the trend: no
-**VCP heuristic:** volatility (ATR%) and volume have been contracting across the last three 10-day blocks — the pattern Minervini describes as a base tightening ahead of a breakout. Confirm this shape visually on the chart; the heuristic can't see the actual price structure, only the numbers.
-
-</details>
-
-### MMM — Industrials [chart](https://www.tradingview.com/chart/?symbol=MMM)
-- Screens passed: A (Trend Template)
-- Setup: VCP contraction (watch for trigger)
-- Pivot (breakout trigger level): 193.14
-- Entry: pivot 193.14 (not yet cleared -- still a live trigger level to watch for)
-- Volume vs 50-day avg: 1.58x
-- ADR%: 2.4% | RS score: 77.0
-- Stage: Stage 2 (Uptrend)
-- Suggested stop reference: Minervini ~7-8% below pivot, or Qullamaggie ~1x ADR below entry (use the tighter of the two)
-
-<details>
-<summary>Why it passed</summary>
-
-**Trend Template: 8/8 criteria met**
-  - ✅ Price above both the 150-day and 200-day MA
-  - ✅ 150-day MA above the 200-day MA
-  - ✅ 200-day MA has been trending up for >= 1 month
-  - ✅ 50-day MA above both the 150-day and 200-day MA
-  - ✅ Price above the 50-day MA
-  - ✅ Price >= 30% above its 52-week low
-  - ✅ Price within 25% of its 52-week high
-  - ✅ RS score >= 70
-  - RS score used: 77.0 (needs >= 70 for criterion 8)
-**Momentum screen (Qullamaggie-style):**
-  - ADR%: 2.4% (needs >= 3.0% volatility to qualify)
-  - RS score: 77.0 (needs >= 80 for this screen)
-  - Riding the trend: yes, above 10/20-EMA
 **VCP heuristic:** volatility (ATR%) and volume have been contracting across the last three 10-day blocks — the pattern Minervini describes as a base tightening ahead of a breakout. Confirm this shape visually on the chart; the heuristic can't see the actual price structure, only the numbers.
 
 </details>
@@ -2897,7 +2897,7 @@ Ranked by breadth of strength (share of each sector's names with an RS score >= 
 - Pivot (breakout trigger level): 249.69
 - Entry: pivot 249.69 (not yet cleared -- still a live trigger level to watch for)
 - Volume vs 50-day avg: 2.05x
-- ADR%: 2.1% | RS score: 74.0
+- ADR%: 2.1% | RS score: 75.0
 - Stage: Stage 2 (Uptrend)
 - Suggested stop reference: Minervini ~7-8% below pivot, or Qullamaggie ~1x ADR below entry (use the tighter of the two)
 
@@ -2913,10 +2913,10 @@ Ranked by breadth of strength (share of each sector's names with an RS score >= 
   - ✅ Price >= 30% above its 52-week low
   - ✅ Price within 25% of its 52-week high
   - ✅ RS score >= 70
-  - RS score used: 74.0 (needs >= 70 for criterion 8)
+  - RS score used: 75.0 (needs >= 70 for criterion 8)
 **Momentum screen (Qullamaggie-style):**
   - ADR%: 2.1% (needs >= 3.0% volatility to qualify)
-  - RS score: 74.0 (needs >= 80 for this screen)
+  - RS score: 75.0 (needs >= 80 for this screen)
   - Riding the trend: yes, above 10/20-EMA
 
 </details>
