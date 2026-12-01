@@ -20,10 +20,10 @@ ul { padding-left:20px; margin:6px 0; } li { margin:4px 0; }
 .tldr { border-left:3px solid var(--blue); padding:8px 12px; background:var(--panel); border-radius:0 10px 10px 0; }
 </style></head><body><main>
 <h1>Strategy review</h1>
-<div class="sub">How Edge Lab works and what the evidence says. Rewritten 5 Oct 2026 on the honest backtest: a stock only counts while it was really in the S&amp;P 500 or Nasdaq-100. Updated 25 Nov 2026 for the 2× ADR stop and 26 Nov 2026 for buying again, with the lab's earlier stop figures corrected.</div>
+<div class="sub">How Edge Lab works and what the evidence says. Rewritten 5 Oct 2026 on the honest backtest: a stock only counts while it was really in the S&amp;P 500 or Nasdaq-100. Updated 25 Nov 2026 for the 2× ADR stop, 26 Nov 2026 for buying again (with the lab's earlier stop figures corrected), and 1 Dec 2026 for the strategy catalogue's two rules.</div>
 
 <div class="tldr" style="margin-top:14px"><b>In one paragraph:</b> Take <b>A+ and A</b> setups (3+ of the six points below) &mdash; but <b>A+ only
-while recent setups are failing</b> &mdash; risk <b>0.75%</b> a trade (half that on breakouts while the index is 10%+ under its 200-day), enter on the buy-stop, stop at <b>2× ADR</b>, <b>buy a stock you hold again</b> when it breaks out again (up to 3 positions, 10+ trading days apart), and let the <b>Auto</b> exit take each one out.
+while recent setups are failing</b> &mdash; risk <b>0.75%</b> a trade (<b>no new breakouts while the index is 10%+ under its 200-day</b>), enter on the buy-stop, stop at <b>2× ADR</b>, <b>buy a stock you hold again</b> when it breaks out again (up to 3 positions, 10+ trading days apart), let the <b>Auto</b> exit take each one out, and <b>sell everything at the open once a stock closes 8 ADRs above its 50-day</b>.
 Tested honestly over 2017–26 on the old 1× ADR stop, that made about <b>26% a year with a worst drop of about 19%</b>, against 15% a year and a 34% drop for simply holding
 the S&amp;P 500. It comes in bursts, strong in 2020, 2023 and 2025–26. The biggest gain left on the table is your exits: selling before the rule.</div>
 
@@ -58,7 +58,11 @@ with half size: 2017–26 +153% against +152% on 1×, 2000–16 +306% against +1
 3 positions in one stock, each at least 10 trading days after your last buy. On the same honest test that about doubled the result with the same worst falls: 2017–26 +153% → +307%,
 2000–16 +306% → +574%, better on every download. The extra buys averaged about 0.9R against 0.4R for first buys. Waiting for the last buy to be 1–2R up first, half-size adds and
 4 weeks apart all did worse. The price is concentration: at times about half the account in one stock. A stock you've sold can be bought at its next breakout (after a loss, the cool-off still applies).</li>
-<li><b>Size:</b> shares = 0.75% of the account ÷ (buy-stop − stop), and half that on new breakouts while the index is 10%+ under its 200-day. With the 2× ADR stop a position is
+<li><b>Weak markets and stretched stocks</b> (since 1 Dec 2026, from the strategy catalogue: 75 well-known strategies, each tested against the rule on three price downloads and two periods):
+no new breakouts while the index is 10%+ under its 200-day (it was half size), and sell everything at the next open once a stock closes 8 ADRs above its 50-day average. Most well-known techniques made the rule
+worse, above all the ones that sell winners early (profit targets, break-even stops, tighter trailing stops). These two each won all six tests alone and together did far better: $10k 2017–26 +307% → +466%,
+2000–16 +616% → +802%, with smaller worst falls (17% → 15%, 46% → 41%), better in 21 of 27 years and ahead from all 8 start years tried on all 3 downloads.</li>
+<li><b>Size:</b> shares = 0.75% of the account ÷ (buy-stop − stop), and no new breakouts while the index is 10%+ under its 200-day (half size from 26 to 30 Nov 2026). With the 2× ADR stop a position is
 typically about 9% of the account, half what the old 1× stop needed (15–25%).
 At 1% you could hold only 4–5 and missed more of the rare big runners: 0.75% did better in every period tested, with smaller drops.</li>
 </ul></div>
@@ -127,8 +131,8 @@ periods. Skipping weak sectors (+405%) or adding a point for strong ones (+247%)
 <tr><td>Bear market</td><td class="g">+0.99</td><td>+0.78</td><td class="r">−0.41</td><td class="r">−0.42</td></tr>
 </tbody></table>
 <div class="sub" style="margin-top:6px">A+/A setups paid in every market, and best in a bear: fewer pass, but the ones that do are often the next leaders.
-Skipping bear-market entries cut the account's return in both halves, so the plan never changes with the market. One size change since 26 Nov 2026: new breakouts go
-half size while the index is 10%+ under its 200-day. On the honest re-run (1× stop) that added in both halves ($10k 2017–26 +130% → +152%, 2000–16 +136% → +155%) and cut the worst 2000–16 fall from 61% to 56%.</div></div>
+Skipping every bear-market entry (the index under its 200-day) cut the account's return in both halves. Skipping only the deep ones helps: since 1 Dec 2026 there are no new breakouts while the
+index is 10%+ under its 200-day (half size from 26 Nov). In the strategy catalogue that beat half size in all six tests ($10k 2017–26 +307% → +338%, 2000–16 +616% → +780%) and cut the worst 2000–16 fall from 46% to 42%.</div></div>
 
 <h2>8 · The exit</h2>
 <div class="panel"><b>Your exit since 9 Oct:</b> start with the 2× ADR stop (1× for trades entered before 26 Nov 2026); once close − k × ADR is above your entry, trail the stop there, never down.
@@ -165,7 +169,8 @@ made +8.9R. Over the last 30 days, early exits cost 13.2R on 3 trades. The Accou
 <div class="panel"><ul>
 <li><b>Only the plan:</b> A+ and A, or A+ only when ‘Today’ says setups are failing. B and below are off plan.</li>
 <li>Enter on the buy-stop, not before and not chasing more than ~1% above.</li>
-<li>Stop at 2× ADR; size so that stop is 0.75% of the account, or 0.375% on breakouts while the index is 10%+ under its 200-day (‘Today’ shows ½ size).</li>
+<li>Stop at 2× ADR; size so that stop is 0.75% of the account. No new breakouts while the index is 10%+ under its 200-day (‘Today’ greys them out).</li>
+<li><b>Sell all</b> at the open once a stock closes 8 ADRs above its 50-day: the Account tab shows each position's line, and the stop email says when one is due.</li>
 <li><b>Buy again</b> when ‘Today’ tags a stock you hold “buy again”: it's your 2nd or 3rd position in it, with its own stop. Set a stop order for each buy's shares (the stop email lists each buy).</li>
 <li><b>More setups than cash?</b> Take them in pick order: higher score first, then the cheaper stock.</li>
 <li><b>Don't sell a winner by feel.</b> Move the stop each night as the stop email says: the Auto band, or the tight 2× band once the give-back rule fires.</li>

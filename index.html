@@ -265,6 +265,7 @@
   #sheet .row button { flex: 1; padding: 11px; border-radius: 10px; border: 0; cursor: pointer; }
   .primary { background: var(--blue); color: #0d1117 !important; font-weight: 700; }
   .ghost { background: var(--panel2); }
+  .sellnow { color: var(--red); font-weight: 600; font-size: 11px; margin-top: 2px; }
 </style>
 </head>
 <body>
@@ -469,7 +470,8 @@
   function shares(s) {
     const riskPerShare = s.pivot - s.stop;
     if (!(riskPerShare > 0)) return null;
-    const size = (data && data.confidence && data.confidence.size) || 1;   // half size while the index is 10%+ under its 200-day (exit_rule.HALF_SIZE_BELOW)
+    const cs = data && data.confidence ? data.confidence.size : null;
+    const size = cs == null ? 1 : cs;   // 0 while the index is 10%+ under its 200-day: no new breakouts (exit_rule.NO_BUYS_SINCE)
     const n = Math.floor(settings.acct * settings.risk * size / 100 / riskPerShare);
     return { n, cost: n * s.pivot, size };
   }
@@ -507,7 +509,7 @@
       <div class="levels">
         <div class="lv"><div class="k">Buy-stop</div><div class="v">$${fmt(s.pivot)}</div><div class="x">close $${fmt(s.close)}</div></div>
         <div class="lv"><div class="k">Stop</div><div class="v">$${fmt(s.stop)}</div><div class="x">${stopK(s)}x ADR · $${fmt(s.pivot - s.stop)}/sh</div></div>
-        <div class="lv"><div class="k">Shares</div><div class="v">${sh ? sh.n : "–"}</div><div class="x">${sh ? "$" + fmt(sh.cost, 0) + (sh.size < 1 ? " · ½ size" : "") + (sh.cost > settings.acct ? " · over acct" : "") : ""}</div></div>
+        <div class="lv"><div class="k">Shares</div><div class="v">${sh ? sh.n : "–"}</div><div class="x">${sh ? (sh.size === 0 ? "no new breakouts today" : "$" + fmt(sh.cost, 0) + (sh.size < 1 ? " · ½ size" : "")) + (sh.cost > settings.acct ? " · over acct" : "") : ""}</div></div>
       </div>
       <div class="reasons">${s.held && s.held.buy_again ? heldTag(s.held) : ""}${chips || '<span class="rz">no score factors</span>'}${s.shakeout ? `<span class="rz" title="Dipped under its 20-day low and closed back above it. Shown for information: it was a grade point until 30 Oct, dropped because it didn't hold up on 2000-16.">shakeout ${s.shakeout.ago === 0 ? "today" : s.shakeout.ago === 1 ? "yesterday" : s.shakeout.ago + " days ago"} · not scored</span>` : ""}${s.cool_off ? coolTag(s.cool_off) : s.held && !s.held.buy_again ? heldTag(s.held) : s.reachable === false ? `<span class="outtag">not close yet · ${fmt(s.reach_adr, 1)} ADR below</span>` : out ? '<span class="outtag">outside today\'s grades</span>' : ""}</div>
       ${pmSetupLine(s)}
@@ -558,7 +560,9 @@
     // Reach (setup_grade.REACH_ADR): a setup more than 2 ADR below its buy-stop can't trigger tomorrow, so no pick.
     const reach = (s) => s.reachable !== false;
     const waits = (s) => s.held && !s.held.buy_again;   // a stock you hold, too soon (or 3 already) to buy again
-    const inPlan = (s) => PLAN_TONIGHT.includes(s.grade) && !s.cool_off && reach(s) && !waits(s);
+    // No new breakouts while the index is 10%+ under its 200-day (exit_rule.NO_BUYS_SINCE): today.json sets size 0.
+    const noBuys = !!(data.confidence && data.confidence.size === 0);
+    const inPlan = (s) => !noBuys && PLAN_TONIGHT.includes(s.grade) && !s.cool_off && reach(s) && !waits(s);
     const far = data.setups.filter((s) => PLAN_TONIGHT.includes(s.grade) && !s.cool_off && !reach(s));
     const farBlock = far.length && filters.grade === "top" ? `<details class="foot far"><summary>Not close yet (${far.length}): too far below the buy-stop to trigger tomorrow</summary>
       <div class="farlist">${far.map((s) => `<span><b>${esc(s.ticker)}</b> ${fmt(s.pct_to_pivot, 1)}% below · ${fmt(s.reach_adr, 1)} ADR</span>`).join("")}</div>
@@ -586,7 +590,7 @@
     if (!showAll && !tableView) rows = rows.slice(0, LIMIT);
     el.innerHTML = `
       <h2>Armed for next session</h2>
-      ${swLine}${coolLine}${heldLine}${pmSummary(data.setups.filter(inPlan))}
+      ${noBuys ? '<div class="openr" style="margin:-4px 0 8px"><b class="neg">No new breakouts tonight:</b> the index is 10%+ under its 200-day. In the backtest, skipping them beat buying half size in every test. The setups below are for watching; episodic pivots still trade.</div>' : ""}${swLine}${coolLine}${heldLine}${pmSummary(data.setups.filter(inPlan))}
       <div class="chips">${gradeChip("top", PLAN_TONIGHT.length === 1 ? "Plan (A+)" : "Plan (A+ & A)")}${GRADES.filter((g) => g !== "F" || c.F).map((g) => gradeChip(g, g)).join("")}${gradeChip("All", "All")}</div>
       <div class="chips">${stratChip("All")}${stratChip("Minervini")}${stratChip("QM")}</div>
       <input class="search" id="q" placeholder="Search ticker or sector" value="${esc(filters.q)}" autocomplete="off">
@@ -607,8 +611,9 @@
         ${data.rules.reach ? `<b>Reach:</b> ${esc(data.rules.reach)}<br>` : ""}
         ${data.cool_off ? `<b>Cool-off:</b> ${esc(data.cool_off.rule)}<br>` : ""}
         ${data.rules.buy_again ? `<b>Buy again:</b> ${esc(data.rules.buy_again)}<br>` : ""}
+        ${data.rules.sell ? `<b>Sell all:</b> ${esc(data.rules.sell)}<br>` : ""}
         ${data.episodic ? `<b>Episodic pivots:</b> ${esc(data.episodic.rules)}<br>` : ""}
-        Shares = ${fmt(settings.risk, 2)}% of $${fmt(settings.acct, 0)} ÷ (buy-stop − stop)${((data.confidence && data.confidence.size) || 1) < 1 ? ", halved today for breakouts (the index is 10%+ under its 200-day)" : ""}. Change it in settings (⚙).
+        Shares = ${fmt(settings.risk, 2)}% of $${fmt(settings.acct, 0)} ÷ (buy-stop − stop)${data.confidence && data.confidence.size === 0 ? ", but no new breakouts today (the index is 10%+ under its 200-day)" : data.confidence && data.confidence.size < 1 ? ", halved today for breakouts (the index is 10%+ under its 200-day)" : ""}. Change it in settings (⚙).
       </details>`;
     el.querySelectorAll("[data-g]").forEach((b) => b.onclick = () => { filters.grade = b.dataset.g; save("md.filters", filters); renderToday(); });
     el.querySelectorAll("[data-s]").forEach((b) => b.onclick = () => { filters.strategy = b.dataset.s; save("md.filters", filters); renderToday(); });
@@ -1038,7 +1043,7 @@
     const btSa = bt.backtest.stop_adr || 1;   // the starting stop the history was run on (2x since 25 Nov 2026)
     el.innerHTML = `
       <h2>Backtest <span class="sub" style="font-weight:400">your rules · ${esc(mon(bt.backtest.start))} – ${esc(mon(bt.backtest.end))}</span></h2>
-      <div class="openr" style="margin-top:-2px">A+ and A setups (A only while recent setups are working), buy-stop at the 20-day highest close, stop ${btSa}× ADR below, 0.75% risk a trade${bt.backtest.half_size ? " (half while the index is 10%+ under its 200-day)" : ""}.${bt.backtest.buy_again ? ` A stock already held is bought again on a new breakout, up to ${bt.backtest.buy_again.max} positions, each ${bt.backtest.buy_again.gap}+ trading days after the last buy; a stock you've sold can be bought at its next breakout.` : ""} Then each exit: trail at close − k × ADR once above entry.${btSa < 2 ? " <b>Note:</b> this history is on the 1× ADR stop the app used until 25 Nov 2026; new trades now use a 2× ADR stop, half size while the index is 10%+ under its 200-day." : ""} Grades use the price each stock really traded at (old prices are adjusted for later splits, which made future winners look cheap), and the $10k accounts pay 0.1% each way for slippage and commission.
+      <div class="openr" style="margin-top:-2px">A+ and A setups (A only while recent setups are working), buy-stop at the 20-day highest close, stop ${btSa}× ADR below, 0.75% risk a trade${bt.backtest.no_buys_below != null ? ` (no new breakouts while the index is ${fmt(-bt.backtest.no_buys_below, 0)}%+ under its 200-day)` : bt.backtest.half_size ? " (half while the index is 10%+ under its 200-day)" : ""}.${bt.backtest.buy_again ? ` A stock already held is bought again on a new breakout, up to ${bt.backtest.buy_again.max} positions, each ${bt.backtest.buy_again.gap}+ trading days after the last buy; a stock you've sold can be bought at its next breakout.` : ""} Then each exit: trail at close − k × ADR once above entry${bt.backtest.stretch ? `, and sell everything at the next open once a stock closes ${fmt(bt.backtest.stretch.adrs, 0)} ADRs above its ${bt.backtest.stretch.ma}-day` : ""}.${btSa < 2 ? " <b>Note:</b> this history is on the 1× ADR stop the app used until 25 Nov 2026; new trades now use a 2× ADR stop, half size while the index is 10%+ under its 200-day." : ""} Grades use the price each stock really traded at (old prices are adjusted for later splits, which made future winners look cheap), and the $10k accounts pay 0.1% each way for slippage and commission.
         ${PIT ? "<b>No hindsight:</b> a stock only counts while it was in the S&P 500 or Nasdaq-100 at the time." : ""}</div>
       ${verdict}
       <div class="panel"><h3>$10k account <span class="sub">${scope}, 0.75% risk a trade, cash-limited, after 0.1% costs each way</span></h3>
@@ -1127,7 +1132,7 @@
       const d = acct.rel_as_of ? new Date(acct.rel_as_of + "T12:00:00").toLocaleDateString([], { weekday: "short", day: "numeric", month: "short" }) : acct.as_of;
       return { fresh: false, at: d, book: acct.book_rel, fills: [], rows: acct.positions.flatMap((p) => ((p.lots || []).length > 1 ? p.lots.map((l, i) => ({ ...l, label: `${p.symbol} buy ${i + 1} (${l.entry_date})` })) : [p]).map((u) => ({
         symbol: p.symbol, label: u.label, last: u.last ?? p.last, pct_day: p.rel ? p.rel.day_pct : null, r_now: u.r_now, stops: u.stops, rel: p.rel, earnings: p.earnings,
-        auto_band: u.auto_band, breached: (u.hit || []).map((h) => String(h.k)) }))) };
+        auto_band: u.auto_band, breached: (u.hit || []).map((h) => String(h.k)), sell: u.sell || p.sell, sell_line: u.sell_line ?? p.sell_line }))) };
     }
     return null;
   }
@@ -1141,7 +1146,7 @@
       const gap = p.last && s ? (p.last / s - 1) * 100 : null;
       const r = p.rel;
       const open = openRel.has(p.symbol) && (r || p.earnings);
-      return `<tr class="lrow ${hit ? "hitrow" : ""}" data-rel="${esc(p.symbol)}"><td><a class="tkl" data-ticker="${esc(p.symbol)}"><b>${esc(p.symbol)}</b></a>${p.label ? `<div class="sub">${esc(p.label.slice(p.symbol.length + 1))}</div>` : ""}${p.earnings ? `<div>${ernTag(p.earnings, true)}</div>` : ""}${p.new_today ? '<div class="sub">new today</div>' : r && r.beta != null ? `<div class="sub">β ${fmt(r.beta, 1)}${r.peer_etf ? " · " + esc(r.peer_etf) : ""}</div>` : ""}</td>
+      return `<tr class="lrow ${hit || p.sell ? "hitrow" : ""}" data-rel="${esc(p.symbol)}"><td><a class="tkl" data-ticker="${esc(p.symbol)}"><b>${esc(p.symbol)}</b></a>${p.label ? `<div class="sub">${esc(p.label.slice(p.symbol.length + 1))}</div>` : ""}${p.sell ? '<div class="sellnow">sell all at the open</div>' : ""}${p.earnings ? `<div>${ernTag(p.earnings, true)}</div>` : ""}${p.new_today ? '<div class="sub">new today</div>' : r && r.beta != null ? `<div class="sub">β ${fmt(r.beta, 1)}${r.peer_etf ? " · " + esc(r.peer_etf) : ""}</div>` : ""}</td>
         <td>${fmt(p.last)}<div class="sub ${pc(p.pct_day)}">${sgn(p.pct_day)}</div></td>
         <td>${vchip(r)}</td>
         <td class="${pc(p.r_now)}">${rfmt(p.r_now)}</td>
@@ -1315,14 +1320,17 @@
       }).join("") : "";
       const lotStops = multi ? p.lots.map((l) => (l.stops || {})[String(posBand(l))] ?? (l.stops || {}).initial).filter((x) => x != null) : [];
       const nearStop = multi ? (lotStops.length ? Math.max(...lotStops) : null) : s[String(posBand(p))];
-      return `<div class="posn ${hit && !multi ? "alert" : ""}">
+      // The sell-all rule (exit_rule.STRETCH, since 1 Dec 2026): sell everything at the open once it closes 8 ADRs above its 50-day.
+      const sellLine = p.sell ? `<div class="hit">⚠ Sell everything at the open: it ${esc(p.sell.rule)} on ${esc(p.sell.on)}.</div>`
+        : p.sell_line != null ? `<div class="also">Sell-all line $${fmt(p.sell_line)}: a close there is 8 ADRs above the 50-day (now ${fmt(p.over_adrs, 1)}).</div>` : "";
+      return `<div class="posn ${(hit && !multi) || p.sell ? "alert" : ""}">
         <div class="top">${gchip(p.grade)}<a class="tk tkl" data-ticker="${esc(p.symbol)}">${esc(p.symbol)}</a>
           <span class="sub">since ${esc(p.entry_date)}${p.adds > 0 ? ` · ${p.adds} add${p.adds > 1 ? "s" : ""}` : ""}</span>${offPlan(p) ? '<span class="offplan">off plan</span>' : ""}
           <span class="big ${p.r_now > 0 ? "pos-c" : ""}" style="color:${p.r_now == null ? "var(--text)" : p.r_now >= 0 ? "var(--green)" : "var(--red)"}">${rfmt(p.r_now)}</span></div>
         <div class="sub">${fmt(p.quantity, p.quantity % 1 ? 2 : 0)} @ ${fmt(p.avg_price)} · last ${fmt(p.last)} (${p.pct == null ? "–" : (p.pct > 0 ? "+" : "") + fmt(p.pct, 1) + "%"}) · ADR ${fmt(p.adr_pct, 1)}%${p.risk_pct != null ? " · " + riskTxt(p.risk_pct) : ""}</div>
         ${p.earnings ? `<div class="sub" style="margin-top:4px">${ernTag(p.earnings)} ${esc(p.earnings.advice)}</div>` : ""}
         ${multi ? lotRows : `<div class="stops">${box("initial", (p.stop_adr || 1) + "× ADR", "dim")}${BAND_KS.map((k) => box(String(k), k + "×", k === posBand(p) ? "on" : "dim")).join("")}</div>`}
-        ${hit && !multi ? `<div class="hit">${hit}</div>` : ""}${also && !multi ? `<div class="also">Other bands: ${also}</div>` : ""}${pmPosLine(p, nearStop)}</div>`;
+        ${hit && !multi ? `<div class="hit">${hit}</div>` : ""}${also && !multi ? `<div class="also">Other bands: ${also}</div>` : ""}${sellLine}${pmPosLine(p, nearStop)}</div>`;
     }).join("") || `<div class="empty" style="padding:14px 0">No open positions${acctGrade === "All" ? "" : " in this grade"}.</div>`;
     const act = acct.activity.map((a) => `<tr><td>${esc(a.date)}</td><td class="${a.side === "BUY" ? "buy" : "sell"}">${a.side === "BUY" ? "Buy" : "Sell"}</td>
       <td><b>${esc(a.symbol)}</b></td><td>${fmt(a.qty, a.qty % 1 ? 2 : 0)}</td><td>${fmt(a.price)}</td></tr>`).join("");
