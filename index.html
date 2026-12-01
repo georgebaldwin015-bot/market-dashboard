@@ -475,6 +475,36 @@
     const n = Math.floor(settings.acct * settings.risk * size / 100 / riskPerShare);
     return { n, cost: n * s.pivot, size };
   }
+  // Cash for new buys (George, 2026-12-01: "Yes" to ranking setups for days when cash is short): the account size in
+  // settings (⚙) less the holdings at the last close (account.json), against tonight's picks in pick order. Each pick
+  // that still fits is marked, skipping one that doesn't and trying the next, as the backtest's $10k account does
+  // (portfolio_sim). In the backtest the account couldn't afford 59% of plan buys, and taking them in this pick order
+  // instead of whichever filled first made +346% over 2017-26 against +302%, better in both halves.
+  let CP = null;
+  function cashPlan(picks) {
+    if (!acct || !Array.isArray(acct.positions)) return null;
+    const held = acct.positions.reduce((a, p) => a + (+p.quantity || 0) * (+(p.last ?? p.avg_price) || 0), 0);
+    const free = Math.max(0, settings.acct - held);
+    let used = 0, need = 0;
+    const fits = new Set();
+    picks.forEach((s) => {
+      const sh = shares(s);
+      if (!sh || !(sh.n > 0)) return;
+      need += sh.cost;
+      if (used + sh.cost <= free) { used += sh.cost; fits.add(s.ticker); }
+    });
+    return { held, free, used, need, fits, short: need > free + 0.5, n: picks.length };
+  }
+  function cashLine(cp) {
+    if (!cp || !cp.n) return "";
+    const head = `Cash for new buys: about <b>$${fmt(cp.free, 0)}</b> (your $${fmt(settings.acct, 0)} account in ⚙ less $${fmt(cp.held, 0)} in holdings)`;
+    if (!cp.short) return `<div class="openr" style="margin:-4px 0 8px">${head} covers all ${cp.n} pick${cp.n === 1 ? "" : "s"} ($${fmt(cp.need, 0)}).</div>`;
+    const ok = data.setups.filter((s) => s._pick && cp.fits.has(s.ticker));
+    return `<div class="openr" style="margin:-4px 0 8px">${head}, and the ${cp.n} picks need $${fmt(cp.need, 0)}. `
+      + (ok.length ? `<b>${ok.map((s) => "#" + s._pick + " " + esc(s.ticker)).join(", ")}</b> fit${ok.length === 1 ? "s" : ""}, best first: place ${ok.length === 1 ? "that order" : "those orders"} first, and the rest only if cash frees up.`
+        : "None fits: wait for cash to free up.")
+      + ` In the backtest, buying in pick order instead of whichever filled first made +346% over 2017–26 against +302%.</div>`;
+  }
   // Cool-off (cool_off.py): a stock that closed at a loss in the last 20 sessions sits out until `back`.
   const dshortT = (d) => new Date(d + "T12:00:00").toLocaleDateString([], { day: "numeric", month: "short" });
   function coolTag(c) {
@@ -509,7 +539,7 @@
       <div class="levels">
         <div class="lv"><div class="k">Buy-stop</div><div class="v">$${fmt(s.pivot)}</div><div class="x">close $${fmt(s.close)}</div></div>
         <div class="lv"><div class="k">Stop</div><div class="v">$${fmt(s.stop)}</div><div class="x">${stopK(s)}x ADR · $${fmt(s.pivot - s.stop)}/sh</div></div>
-        <div class="lv"><div class="k">Shares</div><div class="v">${sh ? sh.n : "–"}</div><div class="x">${sh ? (sh.size === 0 ? "no new breakouts today" : "$" + fmt(sh.cost, 0) + (sh.size < 1 ? " · ½ size" : "")) + (sh.cost > settings.acct ? " · over acct" : "") : ""}</div></div>
+        <div class="lv"><div class="k">Shares</div><div class="v">${sh ? sh.n : "–"}</div><div class="x">${sh ? (sh.size === 0 ? "no new breakouts today" : "$" + fmt(sh.cost, 0) + (sh.size < 1 ? " · ½ size" : "")) + (sh.cost > settings.acct ? " · over acct" : "") : ""}${s._pick && CP && CP.short ? (CP.fits.has(s.ticker) ? ' · <span class="pos">fits your cash</span>' : ' · <span class="neg">over your cash</span>') : ""}</div></div>
       </div>
       <div class="reasons">${s.held && s.held.buy_again ? heldTag(s.held) : ""}${chips || '<span class="rz">no score factors</span>'}${s.shakeout ? `<span class="rz" title="Dipped under its 20-day low and closed back above it. Shown for information: it was a grade point until 30 Oct, dropped because it didn't hold up on 2000-16.">shakeout ${s.shakeout.ago === 0 ? "today" : s.shakeout.ago === 1 ? "yesterday" : s.shakeout.ago + " days ago"} · not scored</span>` : ""}${s.cool_off ? coolTag(s.cool_off) : s.held && !s.held.buy_again ? heldTag(s.held) : s.reachable === false ? `<span class="outtag">not close yet · ${fmt(s.reach_adr, 1)} ADR below</span>` : out ? '<span class="outtag">outside today\'s grades</span>' : ""}</div>
       ${pmSetupLine(s)}
@@ -568,6 +598,8 @@
       <div class="farlist">${far.map((s) => `<span><b>${esc(s.ticker)}</b> ${fmt(s.pct_to_pivot, 1)}% below · ${fmt(s.reach_adr, 1)} ADR</span>`).join("")}</div>
       <div class="sub">They get a pick once they close within 2 ADR of the buy-stop.</div></details>` : "";
     data.setups.forEach((s) => { s._pick = inPlan(s) ? ++pk : 0; });
+    if (!acct && !acctLoading && !acctTried) loadAcctQuiet();
+    CP = cashPlan(data.setups.filter((s) => s._pick));
     const cooled = data.setups.filter((s) => PLAN_TONIGHT.includes(s.grade) && s.cool_off);
     const coolLine = cooled.length ? `<div class="openr" style="margin:-4px 0 8px">Cool-off: ${cooled.map((s) => `<b>${esc(s.ticker)}</b> (back ${esc(dshortT(s.cool_off.back))})`).join(", ")}
       ${cooled.length === 1 ? "is" : "are"} skipped tonight: ${cooled.length === 1 ? "it" : "each"} closed at a loss in the last ${data.cool_off ? data.cool_off.days : 20} trading days.</div>` : "";
@@ -577,7 +609,7 @@
     const swLine = SW && SW.value != null ? `<div class="openr" style="margin:-4px 0 8px">Setups working: <b class="${SW.value >= SW.failing_below ? "pos" : "neg"}">${rfmt(SW.value)}</b>
       a trade over the last ${SW.n} closed plan trades → <b>${PLAN_TONIGHT.length === 1 ? "A+ only tonight" : "A+ and A"}</b>${PLAN_TONIGHT.length === 1
         ? ". Breakouts are failing, so A setups wait until it's back above " + rfmt(SW.failing_below) + "." : "."}
-      Not enough cash for all of them? Take them in pick order (higher score, then the cheaper stock).</div>` : "";
+      Not enough cash for all of them? Take them in pick order (higher score, then the cheaper stock): the cash line says which fit.</div>` : "";
     const c = data.counts || {};
     const n = (g) => g === "All" ? data.setups.length : g === "top" ? data.setups.filter(inPlan).length : GROUPS[g].reduce((a, x) => a + (c[x] || 0), 0);
     const gradeChip = (g, label) => `<button class="chip ${filters.grade === g ? "on" : ""}" data-g="${g}">${label}<span class="n">${n(g)}</span></button>`;
@@ -590,7 +622,7 @@
     if (!showAll && !tableView) rows = rows.slice(0, LIMIT);
     el.innerHTML = `
       <h2>Armed for next session</h2>
-      ${noBuys ? '<div class="openr" style="margin:-4px 0 8px"><b class="neg">No new breakouts tonight:</b> the index is 10%+ under its 200-day. In the backtest, skipping them beat buying half size in every test. The setups below are for watching; episodic pivots still trade.</div>' : ""}${swLine}${coolLine}${heldLine}${pmSummary(data.setups.filter(inPlan))}
+      ${noBuys ? '<div class="openr" style="margin:-4px 0 8px"><b class="neg">No new breakouts tonight:</b> the index is 10%+ under its 200-day. In the backtest, skipping them beat buying half size in every test. The setups below are for watching; episodic pivots still trade.</div>' : ""}${swLine}${cashLine(CP)}${coolLine}${heldLine}${pmSummary(data.setups.filter(inPlan))}
       <div class="chips">${gradeChip("top", PLAN_TONIGHT.length === 1 ? "Plan (A+)" : "Plan (A+ & A)")}${GRADES.filter((g) => g !== "F" || c.F).map((g) => gradeChip(g, g)).join("")}${gradeChip("All", "All")}</div>
       <div class="chips">${stratChip("All")}${stratChip("Minervini")}${stratChip("QM")}</div>
       <input class="search" id="q" placeholder="Search ticker or sector" value="${esc(filters.q)}" autocomplete="off">
@@ -1114,6 +1146,13 @@
   }
   // ---------- Account (IBKR, from account.json) ----------
   let acct = null, acctLoading = false, acctWin = load("md.acctwin", "90d"), showAllClosed = false;
+  let acctTried = false;
+  function loadAcctQuiet() {   // for Today's cash line: one quiet try (the Account tab still loads it with its own message)
+    acctLoading = acctTried = true;
+    fetch("account.json", { cache: "no-cache" }).then((r) => r.ok ? r.json() : null)
+      .then((d) => { if (d && !acct) { acct = d; if (data) renderToday(); if (location.hash.startsWith("#account")) renderAccount(); } })
+      .catch(() => {}).finally(() => { acctLoading = false; });
+  }
   // Live strip (live.json, every 15 min in market hours): refetched when Account opens and every 2 min while it's shown.
   let live = null, liveTimer = null;
   function loadLive() {
@@ -1320,7 +1359,7 @@
       }).join("") : "";
       const lotStops = multi ? p.lots.map((l) => (l.stops || {})[String(posBand(l))] ?? (l.stops || {}).initial).filter((x) => x != null) : [];
       const nearStop = multi ? (lotStops.length ? Math.max(...lotStops) : null) : s[String(posBand(p))];
-      // The sell-all rule (exit_rule.STRETCH, since 1 Dec 2026): sell everything at the open once it closes 8 ADRs above its 50-day.
+      // The sell-all rule (exit_rule.STRETCH): shown only while it is on (off since 1 Dec 2026; account.json then has no sell fields).
       const sellLine = p.sell ? `<div class="hit">⚠ Sell everything at the open: it ${esc(p.sell.rule)} on ${esc(p.sell.on)}.</div>`
         : p.sell_line != null ? `<div class="also">Sell-all line $${fmt(p.sell_line)}: a close there is 8 ADRs above the 50-day (now ${fmt(p.over_adrs, 1)}).</div>` : "";
       return `<div class="posn ${(hit && !multi) || p.sell ? "alert" : ""}">
