@@ -118,7 +118,11 @@ width by market, adding B in good markets and sizing by market all failed somewh
 <div class="sub" style="margin-top:6px"><b>Pick order:</b> higher score first, then the cheaper stock. It was the only simple rule (with "score, then
 tightest base") to beat random picking in all four periods. Treat the +970% as the best case: re-run on 30 random 80% slices of the trades it beat random
 order in 25, by about +67 points over the whole history. ‘Today’ now lists the plan in pick order (Pick #1, #2...). Also tried and rejected as
-tie-breakers: highest or lowest ADR, deepest pullback, highest RS, least extended, strongest sector.</div>
+tie-breakers: highest or lowest ADR, deepest pullback, highest RS, least extended, strongest sector.
+<br><b>Re-tested 2 Dec 2026: the pick order is a tie-break, not an edge.</b> The table above used Yahoo's adjusted prices, which make old prices of stocks
+that later split or paid dividends look cheap: hindsight. On the prices the stocks really traded at, over 2000–16 and 2017–26 on three price downloads ($10k,
+today's rule), no same-day order beat random in more than 4 of 6 tests: cheaper first 3 of 6, this order 2 of 6 (worse than random in all three 2000–16 tests),
+the wider ADR first 4 of 6. ‘Today’ keeps the order as a tie-break.</div>
 <ul style="margin-top:8px">
 <li><b>Entries: keep the buy-stop at the pivot.</b> Buying only on a close above the pivot (+207% vs +837% on the same re-simulated trades), a buy-stop a
 quarter-ADR higher (+314%), skipping the most extended third (+260% vs +770%) and skipping loose bases (+484%) all did worse. Waiting for confirmation
@@ -177,7 +181,7 @@ made +8.9R. Over the last 30 days, early exits cost 13.2R on 3 trades. The Accou
 <li>Enter on the buy-stop, not before and not chasing more than ~1% above.</li>
 <li>Stop at 2× ADR; size so that stop is 0.75% of the account. No new breakouts while the index is 10%+ under its 200-day (‘Today’ greys them out).</li>
 <li><b>Buy again</b> when ‘Today’ tags a stock you hold “buy again”: it's your 2nd or 3rd position in it, with its own stop. Set a stop order for each buy's shares (the stop email lists each buy).</li>
-<li><b>More setups than cash?</b> Take them in pick order: higher score first, then the cheaper stock.</li>
+<li><b>More setups than cash?</b> ‘Today’s cash line says which picks fit, in pick order (higher score first, then the cheaper stock). The order is a tie-break: none tested better than whichever fills first.</li>
 <li><b>Don't sell a winner by feel.</b> Move the stop each night as the stop email says: the Auto band, or the tight 2× band once the give-back rule fires.</li>
 <li>Check the Discipline panel in Account weekly.</li>
 </ul></div>

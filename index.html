@@ -481,8 +481,9 @@
   // Cash for new buys (George, 2026-12-01: "Yes" to ranking setups for days when cash is short): the account size in
   // settings (⚙) less the holdings at the last close (account.json), against tonight's picks in pick order. Each pick
   // that still fits is marked, skipping one that doesn't and trying the next, as the backtest's $10k account does
-  // (portfolio_sim). In the backtest the account couldn't afford 59% of plan buys, and taking them in this pick order
-  // instead of whichever filled first made +346% over 2017-26 against +302%, better in both halves.
+  // (portfolio_sim). In the backtest the account couldn't afford 59% of plan buys. Which of them get the cash made no
+  // reliable difference once tested on the prices stocks really traded at (strategy lab rounds 45-50, 2 Dec 2026: no
+  // order beat whichever filled first in more than 4 of 6 tests), so the pick order is a tie-break, not an edge.
   let CP = null;
   // Margin (George, 2026-12-02: "Yes"; settings.margin): up to MARGIN_X the account, counted only while the index is above
   // its 200-day (Auto's reading, today.json auto.strength). In the backtest ($10k plan account, 2017-26, margin interest
@@ -515,9 +516,9 @@
     if (!cp.short) return `<div class="openr" style="margin:-4px 0 8px">${head} covers all ${cp.n} pick${cp.n === 1 ? "" : "s"} ($${fmt(cp.need, 0)}).${off}</div>`;
     const ok = data.setups.filter((s) => s._pick && cp.fits.has(s.ticker));
     return `<div class="openr" style="margin:-4px 0 8px">${head}, and the ${cp.n} picks need $${fmt(cp.need, 0)}. `
-      + (ok.length ? `<b>${ok.map((s) => "#" + s._pick + " " + esc(s.ticker)).join(", ")}</b> fit${ok.length === 1 ? "s" : ""}, best first: place ${ok.length === 1 ? "that order" : "those orders"} first, and the rest only if cash frees up.`
+      + (ok.length ? `<b>${ok.map((s) => "#" + s._pick + " " + esc(s.ticker)).join(", ")}</b> fit${ok.length === 1 ? "s" : ""} (in pick order): place ${ok.length === 1 ? "that order" : "those orders"} first, and the rest only if cash frees up.`
         : "None fits: wait for cash to free up.")
-      + ` In the backtest, buying in pick order instead of whichever filled first made +346% over 2017–26 against +302%.${off}</div>`;
+      + `${off}</div>`;
   }
   // Cool-off (cool_off.py): a stock that closed at a loss in the last 20 sessions sits out until `back`.
   const dshortT = (d) => new Date(d + "T12:00:00").toLocaleDateString([], { day: "numeric", month: "short" });
