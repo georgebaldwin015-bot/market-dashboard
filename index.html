@@ -259,7 +259,7 @@
   #sheet .box { background: var(--panel); width: 100%; max-width: 560px; margin: 0 auto; border-radius: 16px 16px 0 0;
     padding: 18px 18px calc(18px + var(--safe-b)); }
   #sheet label { display: block; font-size: 0.8rem; color: var(--muted); margin: 12px 0 4px; }
-  #sheet input { width: 100%; background: var(--bg); border: 1px solid var(--line); color: var(--text);
+  #sheet input, #sheet select { width: 100%; background: var(--bg); border: 1px solid var(--line); color: var(--text);
     border-radius: 10px; padding: 10px 12px; font-size: 16px; }
   #sheet .row { display: flex; gap: 10px; margin-top: 16px; }
   #sheet .row button { flex: 1; padding: 11px; border-radius: 10px; border: 0; cursor: pointer; }
@@ -314,6 +314,9 @@
     <div class="sub">Stored on this device only. Used to work out share counts on ‘Today’.</div>
     <label for="acct">Account size ($)</label><input id="acct" type="number" inputmode="decimal" min="0">
     <label for="risk">Risk per trade (% of account)</label><input id="risk" type="number" inputmode="decimal" step="0.1" min="0">
+    <label for="bp">Buying power</label>
+    <select id="bp"><option value="cash">Cash account (1×)</option><option value="margin">Margin: up to 1.5×, only while the index is above its 200-day</option></select>
+    <div class="sub" style="margin-top:6px">Margin changes only how much ‘Today’ says you can buy, never the risk per trade. In the backtest ($10k, 2017–26, interest charged) it made +444% against +302% in cash, with the same 22% worst fall; buys on borrowed money while the index was under its 200-day made nothing, so it switches off then.</div>
     <div class="row"><button class="ghost" id="sheet-cancel">Cancel</button><button class="primary" id="sheet-save">Save</button></div>
   </div>
 </div>
@@ -321,7 +324,7 @@
 <script>
 (function () {
   // ---------- settings (this device only) ----------
-  const DEF = { acct: 10000, risk: 0.75 };   // 0.75% a trade since 2026-10-05 (more, smaller positions tested better)
+  const DEF = { acct: 10000, risk: 0.75, margin: false };   // 0.75% a trade since 2026-10-05 (more, smaller positions tested better)
   function load(k, d) { try { const v = localStorage.getItem(k); return v == null ? d : JSON.parse(v); } catch (e) { return d; } }
   function save(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
   let settings = Object.assign({}, DEF, load("md.settings", {}));
@@ -481,10 +484,17 @@
   // (portfolio_sim). In the backtest the account couldn't afford 59% of plan buys, and taking them in this pick order
   // instead of whichever filled first made +346% over 2017-26 against +302%, better in both halves.
   let CP = null;
+  // Margin (George, 2026-12-02: "Yes"; settings.margin): up to MARGIN_X the account, counted only while the index is above
+  // its 200-day (Auto's reading, today.json auto.strength). In the backtest ($10k plan account, 2017-26, margin interest
+  // at the US benchmark + 1.5%) that made +444% against +302% in cash with the same worst fall (22%); 1.5x always made
+  // +460% with a 24% fall, and the buys on borrowed money while the index was under its 200-day averaged -0.07R.
+  const MARGIN_X = 1.5;
   function cashPlan(picks) {
     if (!acct || !Array.isArray(acct.positions)) return null;
     const held = acct.positions.reduce((a, p) => a + (+p.quantity || 0) * (+(p.last ?? p.avg_price) || 0), 0);
-    const free = Math.max(0, settings.acct - held);
+    const v200 = data && data.auto && data.auto.strength != null ? data.auto.strength : ((data && data.market) || {}).index_vs_200d_pct;
+    const onMargin = !!settings.margin && v200 != null && v200 > 0;
+    const free = Math.max(0, settings.acct * (onMargin ? MARGIN_X : 1) - held);
     let used = 0, need = 0;
     const fits = new Set();
     picks.forEach((s) => {
@@ -493,17 +503,21 @@
       need += sh.cost;
       if (used + sh.cost <= free) { used += sh.cost; fits.add(s.ticker); }
     });
-    return { held, free, used, need, fits, short: need > free + 0.5, n: picks.length };
+    return { held, free, used, need, fits, short: need > free + 0.5, n: picks.length, onMargin,
+      marginOff: !!settings.margin && !onMargin };
   }
   function cashLine(cp) {
     if (!cp || !cp.n) return "";
-    const head = `Cash for new buys: about <b>$${fmt(cp.free, 0)}</b> (your $${fmt(settings.acct, 0)} account in ⚙ less $${fmt(cp.held, 0)} in holdings)`;
-    if (!cp.short) return `<div class="openr" style="margin:-4px 0 8px">${head} covers all ${cp.n} pick${cp.n === 1 ? "" : "s"} ($${fmt(cp.need, 0)}).</div>`;
+    const head = cp.onMargin
+      ? `Buying power for new buys: about <b>$${fmt(cp.free, 0)}</b> (${MARGIN_X}× your $${fmt(settings.acct, 0)} account on margin, less $${fmt(cp.held, 0)} in holdings)`
+      : `Cash for new buys: about <b>$${fmt(cp.free, 0)}</b> (your $${fmt(settings.acct, 0)} account in ⚙ less $${fmt(cp.held, 0)} in holdings)`;
+    const off = cp.marginOff ? " Margin is off tonight: the index is under its 200-day, where buys on borrowed money made nothing in the backtest." : "";
+    if (!cp.short) return `<div class="openr" style="margin:-4px 0 8px">${head} covers all ${cp.n} pick${cp.n === 1 ? "" : "s"} ($${fmt(cp.need, 0)}).${off}</div>`;
     const ok = data.setups.filter((s) => s._pick && cp.fits.has(s.ticker));
     return `<div class="openr" style="margin:-4px 0 8px">${head}, and the ${cp.n} picks need $${fmt(cp.need, 0)}. `
       + (ok.length ? `<b>${ok.map((s) => "#" + s._pick + " " + esc(s.ticker)).join(", ")}</b> fit${ok.length === 1 ? "s" : ""}, best first: place ${ok.length === 1 ? "that order" : "those orders"} first, and the rest only if cash frees up.`
         : "None fits: wait for cash to free up.")
-      + ` In the backtest, buying in pick order instead of whichever filled first made +346% over 2017–26 against +302%.</div>`;
+      + ` In the backtest, buying in pick order instead of whichever filled first made +346% over 2017–26 against +302%.${off}</div>`;
   }
   // Cool-off (cool_off.py): a stock that closed at a loss in the last 20 sessions sits out until `back`.
   const dshortT = (d) => new Date(d + "T12:00:00").toLocaleDateString([], { day: "numeric", month: "short" });
@@ -1487,13 +1501,14 @@
   }
 
   // ---------- settings sheet ----------
-  $("#settings-btn").onclick = () => { $("#acct").value = settings.acct; $("#risk").value = settings.risk; $("#sheet").classList.add("open"); };
+  $("#settings-btn").onclick = () => { $("#acct").value = settings.acct; $("#risk").value = settings.risk; $("#bp").value = settings.margin ? "margin" : "cash"; $("#sheet").classList.add("open"); };
   $("#sheet-cancel").onclick = () => $("#sheet").classList.remove("open");
   $("#sheet").onclick = (e) => { if (e.target.id === "sheet") $("#sheet").classList.remove("open"); };
   $("#sheet-save").onclick = () => {
     const a = parseFloat($("#acct").value), r = parseFloat($("#risk").value);
     if (a > 0) settings.acct = a;
     if (r > 0 && r <= 10) settings.risk = r;
+    settings.margin = $("#bp").value === "margin";
     save("md.settings", settings); $("#sheet").classList.remove("open"); renderToday();
   };
 
