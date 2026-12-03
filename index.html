@@ -257,7 +257,7 @@
   #sheet { position: fixed; inset: 0; background: rgba(0,0,0,.55); z-index: 40; display: none; align-items: flex-end; }
   #sheet.open { display: flex; }
   #sheet .box { background: var(--panel); width: 100%; max-width: 560px; margin: 0 auto; border-radius: 16px 16px 0 0;
-    padding: 18px 18px calc(18px + var(--safe-b)); }
+    padding: 18px 18px calc(18px + var(--safe-b)); max-height: 92vh; overflow-y: auto; }
   #sheet label { display: block; font-size: 0.8rem; color: var(--muted); margin: 12px 0 4px; }
   #sheet input, #sheet select { width: 100%; background: var(--bg); border: 1px solid var(--line); color: var(--text);
     border-radius: 10px; padding: 10px 12px; font-size: 16px; }
@@ -317,6 +317,10 @@
     <label for="bp">Buying power</label>
     <select id="bp"><option value="cash">Cash account (1×)</option><option value="margin">Margin: up to 1.25×, only while the index is above its 200-day</option></select>
     <div class="sub" style="margin-top:6px">Margin changes only how much ‘Today’ says you can buy, never the risk per trade. In the backtests it added little: on today's rule, 1.25× while the index is above its 200-day made about 0.4% a year more over 2000–16 and 2017–26 (interest charged), lost over 2021–26 and 2023–26, and deepened the worst fall by about 4 points. 1.5× did worse.</div>
+    <h2 style="margin-top:18px">Charts</h2>
+    <label for="tv">Tapping a ticker opens</label>
+    <select id="tv"><option value="web">TradingView's website</option><option value="app">The TradingView app (via a shortcut)</option></select>
+    <div class="sub" style="margin-top:6px">On iPhone, a home-screen web app opens links in its own Safari window, and TradingView has no link that opens its app. This option goes through Apple's Shortcuts instead: each tap runs your ‘Edge Lab chart’ shortcut with the ticker.</div>
     <div class="row"><button class="ghost" id="sheet-cancel">Cancel</button><button class="primary" id="sheet-save">Save</button></div>
   </div>
 </div>
@@ -324,11 +328,20 @@
 <script>
 (function () {
   // ---------- settings (this device only) ----------
-  const DEF = { acct: 10000, risk: 0.75, margin: false };   // 0.75% a trade since 2026-10-05 (more, smaller positions tested better)
+  const DEF = { acct: 10000, risk: 0.75, margin: false, tv: "web" };   // 0.75% a trade since 2026-10-05 (more, smaller positions tested better)
   function load(k, d) { try { const v = localStorage.getItem(k); return v == null ? d : JSON.parse(v); } catch (e) { return d; } }
   function save(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
   let settings = Object.assign({}, DEF, load("md.settings", {}));
   if (load("md.settings.v", 0) < 2) { if (settings.risk === 1) settings.risk = 0.75; save("md.settings", settings); save("md.settings.v", 2); }
+  // Ticker links (George, 2026-12-03): TradingView's website, or its app through Apple's Shortcuts. A home-screen web
+  // app's links open in its own Safari window, which doesn't hand them to other apps, and TradingView publishes no link
+  // for its iPhone app; a shortcuts:// link does leave the web app, and the shortcut opens TradingView with the ticker.
+  const TV_SHORTCUT = "Edge Lab chart";
+  const tvApp = () => settings.tv === "app";
+  const tvUrl = (sym) => tvApp()
+    ? `shortcuts://run-shortcut?name=${encodeURIComponent(TV_SHORTCUT)}&input=text&text=${encodeURIComponent(sym)}`
+    : `https://www.tradingview.com/chart/?symbol=${encodeURIComponent(sym)}`;
+  const tvLink = (sym) => `href="${tvUrl(sym).replace(/&/g, "&amp;")}"${tvApp() ? "" : ' target="_blank" rel="noopener"'}`;
   // The exit everywhere: trail at close - k x ADR once that is above the entry. "auto" (the default
   // since 2026-10-03, exit_rule.py) picks k from the market the day before entry: 4x while the index is
   // under 5% above its 200-day, 6x at 5-10%, 8x above. A trade keeps the band it entered with. The pick
@@ -547,7 +560,7 @@
       <div class="chead">
         <div class="grade ${gcls(s.grade)}">${esc(s.grade)}</div>
         <div class="grow">
-          <a class="tk" href="https://www.tradingview.com/chart/?symbol=${encodeURIComponent(s.ticker)}" target="_blank" rel="noopener">${esc(s.ticker)}</a>
+          <a class="tk" ${tvLink(s.ticker)}>${esc(s.ticker)}</a>
           <div class="sub">${s._pick ? `<b>Pick #${s._pick}</b> · ` : ""}${esc(s.strategies.join(" + "))} · ${esc(s.sector)} · RS ${s.rs == null ? "–" : Math.round(s.rs)} · ADR ${fmt(s.adr_pct, 1)}%${s.grade_v1 && s.grade_v1 !== s.grade ? ` · <span title="the grade before 2026-10-05">old grade ${esc(s.grade_v1)}</span>` : ""}</div>
         </div>
         ${ernTag(s.earnings)}<span class="near ${s.pct_to_pivot <= 1 ? "hot" : ""}">${at ? "at pivot" : fmt(s.pct_to_pivot, 1) + "% below"}</span>
@@ -578,7 +591,7 @@
         <div class="chead">
           <div class="grade ep">EP</div>
           <div class="grow">
-            <a class="tk" href="https://www.tradingview.com/chart/?symbol=${encodeURIComponent(s.ticker)}" target="_blank" rel="noopener">${esc(s.ticker)}</a>
+            <a class="tk" ${tvLink(s.ticker)}>${esc(s.ticker)}</a>
             <div class="sub">${esc(s.sector)} · gap ${signed(s.gap_pct, 1)} · ${fmt(s.volume_x, 1)}× volume · closed ${fmt(s.close_pos * 100, 0)}% up the day · ADR ${fmt(s.adr_pct, 1)}%</div>
           </div>
           ${E.live ? "" : '<span class="outtag">paper</span>'}
@@ -697,7 +710,7 @@
     const head = COLS.map(([key, label]) => `<th data-k="${key}" class="${key === k ? "sorted" : ""}">${label}${key === k ? (filters.sort.startsWith("-") ? " ▾" : " ▴") : ""}</th>`).join("");
     const body = rows.map((s) => `<tr class="${s.in_play === false ? "out" : ""}">
       <td><span class="grade sm ${gcls(s.grade)}">${esc(s.grade)}</span></td>
-      <td><a class="tk" href="https://www.tradingview.com/chart/?symbol=${encodeURIComponent(s.ticker)}" target="_blank" rel="noopener">${esc(s.ticker)}</a>
+      <td><a class="tk" ${tvLink(s.ticker)}>${esc(s.ticker)}</a>
         <div class="sub">${esc(s.strategies.join("+"))}${s.held ? (s.held.buy_again ? ` · <span class="pos">buy again</span>` : " · held") : ""}</div>${ernTag(s.earnings)}</td>
       <td>${fmt(s.pivot)}</td><td>${fmt(s.stop)}</td>
       <td>${s.pct_to_pivot <= 0.001 ? "at" : fmt(s.pct_to_pivot, 1) + "%"}</td>
@@ -766,7 +779,7 @@
         : `<span><i style="border-color:${c.replace(/[\d.]+\)$/, ".6)")}"></i>${k}×</span>`).join("")}
       <span><i class="pv"></i>Buy-stop</span>
       <span><i class="solid" style="border-color:var(--red)"></i>Stop</span>
-      <a href="https://www.tradingview.com/chart/?symbol=${encodeURIComponent(s.ticker)}" target="_blank" rel="noopener">TradingView ›</a></div>`;
+      <a ${tvLink(s.ticker)}>TradingView ›</a></div>`;
   }
   function drawChart(cardEl) {
     const t = cardEl.dataset.t, s = data.setups.find((x) => x.ticker === t), box = cardEl.querySelector(".chartbox");
@@ -861,7 +874,7 @@
     const flags = (mkt.flags || []).map((f) => `<div class="mk-flag">⚠ ${esc(f)}</div>`).join("");
     const secRows = sortRows(mkt.sectors, mktSort.sec).map((s, i) => {
       const open = openSec.has(s.name);
-      const leaders = open ? s.leaders.map((l) => `<tr class="lead"><td><a class="tk" href="https://www.tradingview.com/chart/?symbol=${encodeURIComponent(l.ticker)}" target="_blank" rel="noopener">${esc(l.ticker)}</a> <span class="sub">RS ${l.rs ?? "–"}</span></td>
+      const leaders = open ? s.leaders.map((l) => `<tr class="lead"><td><a class="tk" ${tvLink(l.ticker)}>${esc(l.ticker)}</a> <span class="sub">RS ${l.rs ?? "–"}</span></td>
         <td class="${pc(l.d1)}">${pct(l.d1)}</td><td class="${pc(l.m1)}">${pct(l.m1)}</td><td class="${pc(l.m3)}">${pct(l.m3)}</td><td colspan="2" class="sub">${l.off_high == null ? "" : fmt(l.off_high, 0) + "% off high"}</td></tr>`).join("") : "";
       return `<tr class="sec ${open ? "open" : ""}" data-sec="${esc(s.name)}"><td>${esc(SHORT[s.name] || s.name)} <span class="sub">${s.n}</span></td>
         <td class="${pc(s.d1)}">${pct(s.d1)}</td><td class="${pc(s.m1)}">${pct(s.m1)}</td><td class="${pc(s.m3)}">${pct(s.m3)}</td><td class="${pc(s.y1)}">${pct(s.y1)}</td>
@@ -1504,7 +1517,7 @@
   }
 
   // ---------- settings sheet ----------
-  $("#settings-btn").onclick = () => { $("#acct").value = settings.acct; $("#risk").value = settings.risk; $("#bp").value = settings.margin ? "margin" : "cash"; $("#sheet").classList.add("open"); };
+  $("#settings-btn").onclick = () => { $("#acct").value = settings.acct; $("#risk").value = settings.risk; $("#bp").value = settings.margin ? "margin" : "cash"; $("#tv").value = tvApp() ? "app" : "web"; $("#sheet").classList.add("open"); };
   $("#sheet-cancel").onclick = () => $("#sheet").classList.remove("open");
   $("#sheet").onclick = (e) => { if (e.target.id === "sheet") $("#sheet").classList.remove("open"); };
   $("#sheet-save").onclick = () => {
@@ -1512,6 +1525,7 @@
     if (a > 0) settings.acct = a;
     if (r > 0 && r <= 10) settings.risk = r;
     settings.margin = $("#bp").value === "margin";
+    settings.tv = $("#tv").value === "app" ? "app" : "web";
     save("md.settings", settings); $("#sheet").classList.remove("open"); renderToday();
   };
 
@@ -1520,7 +1534,8 @@
   function openTicker(sym) {
     const sh = $("#tsheet"); sh.classList.add("open");
     $("#ts-title").textContent = sym;
-    $("#ts-tv").href = "https://www.tradingview.com/chart/?symbol=" + encodeURIComponent(sym);
+    const tvA = $("#ts-tv"); tvA.href = tvUrl(sym);
+    if (tvApp()) tvA.removeAttribute("target"); else tvA.target = "_blank";
     const mine = acct ? acct.closed.filter((t) => t.symbol === sym) : [];
     const pos = acct ? acct.positions.find((p) => p.symbol === sym) : null;
     const g = (pos && pos.grade) || (mine[0] && mine[0].grade);
