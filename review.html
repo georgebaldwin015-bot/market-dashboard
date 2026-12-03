@@ -45,6 +45,7 @@ losses, and open trades count at their latest price.</li>
 <li><b>22:00 UTC</b>: IBKR sync: fills, open positions and IBKR's daily return; stops for every ADR band and the Auto exit.</li>
 <li><b>22:45 UTC</b>: the forward test updates the live record and grades each of your trades the way ‘Today’ would have.</li>
 <li><b>23:10 UTC</b>: the stop email: tomorrow's Auto stops, what moved, what was hit, what's off plan. Nothing is ever sent to IBKR.</li>
+<li><b>The backup</b> (since 2 Dec 2026): GitHub often starts these hours late and sometimes skips them. From 06:47 UTC each morning a backup checks the last close and runs, in order, anything that didn't run, the stop email included. Each email goes out once per close, however many runs there are.</li>
 </ul></div>
 
 <h2>3 · The setups</h2>
@@ -61,9 +62,10 @@ with half size: 2017–26 +153% against +152% on 1×, 2000–16 +306% against +1
 <li><b>Weak markets</b> (since 1 Dec 2026, from the strategy catalogue: 75 well-known strategies, each tested against the rule on three price downloads and two periods):
 no new breakouts while the index is 10%+ under its 200-day (it was half size). It beat half size in all six lab tests ($10k 2017–26 +307% → +338%, 2000–16 +616% → +780%), and the Backtest tab agrees
 (+295% → +302% on the 1 Dec prices). Most well-known techniques made the rule worse, above all the ones that sell winners early (profit targets, break-even stops, tighter trailing stops).</li>
-<li><b>Margin (optional, since 2 Dec 2026)</b>: a $10k cash account couldn't afford 59% of the plan's buys. With buying power up to 1.5× the account, used only while the index is above its 200-day,
-the backtest made <b>+444% against +302%</b> in cash over 2017–26 with the same 22% worst fall, after margin interest at the US benchmark + 1.5% (about 0.5% a year). Buys on borrowed money made money above the
-200-day and nothing under it (−0.07R a trade). Margin always made +460% but with a 24% worst fall. Set it in ⚙ once the IBKR account is a margin account; it changes how much ‘Today’ says you can buy, not the risk per trade.</li>
+<li><b>Margin (optional, since 2 Dec 2026)</b>: a $10k cash account couldn't afford 59% of the plan's buys. Tested over 2000–16 (with its crashes) and 2017–26 on three price downloads, with
+margin interest at the US benchmark + 1.5%, <b>margin added little</b>. On the rule with the 50-trade switch, 1.25× the account while the index is above its 200-day made about +0.4% a year
+(4 of 6 tests), lost over the newest windows (2021–26, 2023–26), and its worst fall was about 4 points deeper; 1.5× and 2× did worse, and margin all the time lost. (The app's own 2017–26
+model alone had favoured 1.5×: +444% against +302%.) The setting is off by default and offers 1.25×; it changes how much ‘Today’ says you can buy, not the risk per trade.</li>
 <li><b>Selling stretched stocks: tried and switched off</b> (1 Dec 2026). Selling everything once a stock closed 8 ADRs above its 50-day looked good in the lab, so it went live, but the Backtest tab's rebuild
 on it showed the $10k account 2017–26 at <b>+130% against +302%</b> without it. It sold big winners in their first days (a breakout on an earnings gap is often 8 ADRs over its 50-day at once: TSLA in Oct 2019 was sold
 two days in at +1R and went on to +21R), and its smaller results switched A grades off more often. The lab had seen the same loss in R (2017–26 499R → 378R) but its account came out flat because selling freed cash for other trades.
@@ -91,11 +93,15 @@ more a trade in both periods. Shakeouts are still shown on &lsquo;Today&rsquo;, 
 <div class="sub" style="margin-top:6px">A+ = 4–6 points, A = 3, B = 2, C = 1, D = 0. Avg R a trade by grade (Auto exit): A+ +1.25, A +0.59, B +0.44, C +0.13, D +0.02.
 The plan, A+ and A, is almost all QM setups (about 150 a year): a Minervini setup only gets there as a Stage 1 or a fast, cheap pullback.</div>
 <div class="sub" style="margin-top:6px"><b>No longer scored</b> (no consistent edge on the honest data): RS 95+, the market regime, the market's 20-day move, base tightness, earnings timing.
-The old grade took 2 points <i>off</i> for Stage 1, the opposite of what the history shows. ‘Today’ and Account show the old grade alongside while the new one proves itself live.</div></div>
+The old grade took 2 points <i>off</i> for Stage 1, the opposite of what the history shows. ‘Today’ and Account show the old grade alongside while the new one proves itself live.</div>
+<div class="sub" style="margin-top:6px"><b>The pullback point, re-tested</b> (2 Dec 2026, your question about QM setups with no drop): it mainly screens out Minervini setups at their
+highs (8,120 in the 10-year trades, +0.08R a trade). The strong QM setups at their high reach A on their other points anyway (+1.0R a trade in the plan over 2017–26); giving the weaker
+ones the point added 427 plan trades at +0.16R and cut the $10k plan account from +363% to +215%. A point for being near the high or 0–15% below it, Qullamaggie's shape instead, or no
+pullback point at all, each lost to today's point in the strategy lab.</div></div>
 
 <h2>5 · When setups are failing: A+ only</h2>
-<div class="panel">The one market reading that held up: <b>are the strategy's own recent trades working?</b> It's the average R (Auto exit) of the last 30
-closed plan trades. When it's below 0R, breakouts are failing, so take <b>A+ only</b>; otherwise A+ and A. ‘Today’ shows the reading and tonight's plan.
+<div class="panel">The one market reading that held up: <b>are the strategy's own recent trades working?</b> It's the average R (Auto exit) of the last 50
+closed plan trades (30 until 2 Dec 2026: over 50 it is steadier, and in the strategy search it beat 30 in 23 of 24 lab tests and in the app's own model). When it's below 0R, breakouts are failing, so take <b>A+ only</b>; otherwise A+ and A. ‘Today’ shows the reading and tonight's plan.
 <table><thead><tr><th style="width:22%">$10k</th><th>1% risk, A+ and A</th><th>0.75% risk + this rule</th></tr></thead><tbody>
 <tr><td>2017–19</td><td>+7 / +18 / +47%</td><td class="g">+34 / +37 / +41%</td></tr>
 <tr><td>2020–22</td><td>+59 / +100 / +154%</td><td class="g">+99 / +130 / +166%</td></tr>
@@ -165,8 +171,10 @@ bad-luck case (+616% vs 4×'s +574%); 4× wins two of the four stretches and Aut
 of the history did best, which is also Auto.</div></div>
 
 <h2>9 · Margin (with caution)</h2>
-<div class="panel">With 1.5× buying power the same plan made about 30% a year (worst drop ~27%); at 2×, about 32% (~29%). Bigger drops, and margin
-interest isn't included. 1.5× is the cautious step; the With margin panel on the Backtest tab keeps the current figures.</div>
+<div class="panel">Tested with margin interest (the US benchmark + 1.5%) through 2000–16's crashes and over 2017–26 on three price downloads, margin added
+little (the strategy search, 2 Dec 2026). On the rule with the 50-trade switch, 1.25× while the index is above its 200-day made about +0.4% a year for a worst fall
+about 4 points deeper, and lost over 2021–26 and 2023–26; 1.5× and 2× did worse, and margin all the time lost. The ⚙ setting offers 1.25×, only above the
+200-day, and is off by default. The With margin panel on the Backtest tab leaves interest out, so it reads better than this.</div>
 
 <h2>10 · Your trades</h2>
 <div class="panel"><ul>

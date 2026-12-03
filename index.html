@@ -315,8 +315,8 @@
     <label for="acct">Account size ($)</label><input id="acct" type="number" inputmode="decimal" min="0">
     <label for="risk">Risk per trade (% of account)</label><input id="risk" type="number" inputmode="decimal" step="0.1" min="0">
     <label for="bp">Buying power</label>
-    <select id="bp"><option value="cash">Cash account (1×)</option><option value="margin">Margin: up to 1.5×, only while the index is above its 200-day</option></select>
-    <div class="sub" style="margin-top:6px">Margin changes only how much ‘Today’ says you can buy, never the risk per trade. In the backtest ($10k, 2017–26, interest charged) it made +444% against +302% in cash, with the same 22% worst fall; buys on borrowed money while the index was under its 200-day made nothing, so it switches off then.</div>
+    <select id="bp"><option value="cash">Cash account (1×)</option><option value="margin">Margin: up to 1.25×, only while the index is above its 200-day</option></select>
+    <div class="sub" style="margin-top:6px">Margin changes only how much ‘Today’ says you can buy, never the risk per trade. In the backtests it added little: on today's rule, 1.25× while the index is above its 200-day made about 0.4% a year more over 2000–16 and 2017–26 (interest charged), lost over 2021–26 and 2023–26, and deepened the worst fall by about 4 points. 1.5× did worse.</div>
     <div class="row"><button class="ghost" id="sheet-cancel">Cancel</button><button class="primary" id="sheet-save">Save</button></div>
   </div>
 </div>
@@ -486,10 +486,12 @@
   // order beat whichever filled first in more than 4 of 6 tests), so the pick order is a tie-break, not an edge.
   let CP = null;
   // Margin (George, 2026-12-02: "Yes"; settings.margin): up to MARGIN_X the account, counted only while the index is above
-  // its 200-day (Auto's reading, today.json auto.strength). In the backtest ($10k plan account, 2017-26, margin interest
-  // at the US benchmark + 1.5%) that made +444% against +302% in cash with the same worst fall (22%); 1.5x always made
-  // +460% with a 24% fall, and the buys on borrowed money while the index was under its 200-day averaged -0.07R.
-  const MARGIN_X = 1.5;
+  // its 200-day (Auto's reading, today.json auto.strength). 1.25x since the strategy search (2026-12-02): over three
+  // price downloads x 2000-16 / 2017-26 with margin interest, 1.25x above the 200-day was the only multiple ahead of cash
+  // in all six tests on the old baseline (strategy lab rounds 54-56: +0.9%/yr, 3.5 points deeper worst fall); on the
+  // rule with the 50-trade switch it made +0.35%/yr (4 of 6), lost over 2021-26 and 2023-26 and fell about 4 points
+  // deeper (rounds 66-68). 1.5x: 4 of 6, +0.2%/yr, 6.6 points deeper. (The app's own 2017-26 model had favoured 1.5x.)
+  const MARGIN_X = 1.25;
   function cashPlan(picks) {
     if (!acct || !Array.isArray(acct.positions)) return null;
     const held = acct.positions.reduce((a, p) => a + (+p.quantity || 0) * (+(p.last ?? p.avg_price) || 0), 0);
@@ -1054,7 +1056,7 @@
         <table class="st fit"><thead><tr><th style="width:30%">Buying power</th><th>$10k</th><th>A year</th><th>Max DD</th></tr></thead><tbody>
         ${[["1", aA, "Cash only"], ...Object.entries(MG).map(([k, a]) => [k, a, k + "×"])].map(([k, a, lab]) =>
           `<tr><td>${lab}</td><td class="${pc(a.return_pct)}">${usd(a.return_pct)}</td><td>${fmt(a.cagr_pct, 0)}%</td><td>−${fmt(a.max_dd_pct, 0)}%</td></tr>`).join("")}</tbody></table>
-        <div class="sub" style="margin:6px 2px 2px">Bigger gains and deeper drops; margin interest isn't included. 1.5× is the cautious step.</div></div>` : "";
+        <div class="sub" style="margin:6px 2px 2px">Margin interest isn't included here. With interest, and 2000–16's crashes, the strategy lab found margin added little: 1.25× while the index is above its 200-day made about +0.4% a year for a worst fall about 4 points deeper, and 1.5× and 2× did worse.</div></div>` : "";
     const fw = B(String(band)).forward || {}, fp = fw.plan || {}, mp = plan(String(band));
     const live = fp.n ? `<div class="panel"><h3>Live since ${esc(mon(bt.forward.start))} <span class="sub">same rules, your ${bl()} exit</span></h3>
       <div class="sub" style="margin:0 2px 6px">${fp.n} A+ and A trades, <b class="${pc(fp.avg_r)}">${rfmt(fp.avg_r)}</b> a trade, against <b>${rfmt(mp.avg_r)}</b> in the backtest.
