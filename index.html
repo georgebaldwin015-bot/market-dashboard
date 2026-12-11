@@ -889,6 +889,7 @@
     el.innerHTML = `
       <h2>Market <span class="sub" style="font-weight:400">${esc(mkt.date)}</span></h2>
       <div class="mk-cards">${cards}</div>${flags}
+      ${strengthPanel()}
       ${trendPanels}
       <div class="panel"><h3>Breadth <span class="sub">% of stocks above their <b style="color:var(--blue)">50-day</b> and <b style="color:var(--amber)">200-day</b> average, 60 sessions</span></h3><div id="breadth-cv"></div></div>
       <div class="panel"><h3>Sectors <span class="sub">tap a sector for its RS leaders</span></h3>
@@ -908,7 +909,57 @@
       const n = r.dataset.sec; openSec.has(n) ? openSec.delete(n) : openSec.add(n); renderMarket2();
     });
     const im = $("#ind-more"); if (im) im.onclick = () => { showAllInd = true; renderMarket2(); };
-    drawBreadth(); drawTrend();
+    drawBreadth(); drawTrend(); drawStrength();
+  }
+  // Strategy strength (George, 2026-12-10: "I effectively want to see how strong the strategy is at any given time"),
+  // from backtest.json (app_backtest.strength_block, strategy_strength.py): the last 50 A+ and A breakouts, each scored
+  // 20 sessions after entry or when it closed, day by day since the live record began, with setups working alongside.
+  function strengthPanel() {
+    if (!bt) {   // backtest.json carries it: load it once, then redraw this tab
+      if (!btLoading) {
+        btLoading = true;
+        fetch("backtest.json", { cache: "no-cache" }).then((r) => { if (!r.ok) throw 0; return r.json(); })
+          .then((d) => { bt = d; if (document.querySelector("#view-market.active")) renderMarket2(); })
+          .catch(() => {}).finally(() => { btLoading = false; });
+      }
+      return "";
+    }
+    const S = bt.strength;
+    if (!S || !S.series || !S.series.dates.length) return "";
+    const R = S.range, word = { strong: "Strong", normal: "Normal", weak: "Weak" }[S.label];
+    const tone = { strong: "bull", normal: "transition", weak: "bear" }[S.label];
+    // Where today's reading sits among the backtest's days: "bottom 1%" / "top 10%".
+    const rk = S.rank == null ? "" : S.rank < 50 ? ` · bottom ${Math.max(1, Math.round(S.rank))}% of backtest days`
+      : ` · top ${Math.max(1, Math.round(100 - S.rank))}% of backtest days`;
+    return `<div class="panel"><h3>Strategy strength <span class="sub">${word ? `<b class="tone-${tone}">${word}</b> · ` : ""}${rfmt(S.now)} a trade${rk}</span></h3>
+      <div id="strength-cv"></div>
+      <div class="legend"><span><i style="border-color:#c9d1d9;border-top-style:solid"></i>Strength</span><span><i style="border-color:#d29922;border-top-style:solid"></i>Setups working</span>${R ? '<span><i style="border-color:#8b949e"></i>Normal range</span>' : ""}</div>
+      <div class="sub" style="margin-top:4px">Strength: the last ${S.window} A+ and A breakouts, each scored ${S.at} sessions after entry, or −1R if its ${S.stop_adr || 2}× ADR stop was hit first. Winners still running count, and live trades and the backtest are scored the same way. Setups working counts closed trades only; it switches A grades on and off.${R ? ` Normal range (dashed): the middle 60% of days in the backtest, ${esc(R.from.slice(0, 4))}–${esc(R.to.slice(0, 4))}, ${rfmt(R.low)} to ${rfmt(R.high)}.` : ""}</div></div>`;
+  }
+  let strengthChart = null;
+  function drawStrength() {
+    const box = $("#strength-cv"), S = bt && bt.strength;
+    if (!box || !S || !S.series) return;
+    box.style.height = "170px";
+    loadLib().then((L) => {
+      if (strengthChart) { try { strengthChart.remove(); } catch (e) {} }
+      strengthChart = L.createChart(box, { autoSize: true, layout: { background: { color: "transparent" }, textColor: "#8b949e", fontSize: 11 },
+        grid: { vertLines: { visible: false }, horzLines: { color: "rgba(48,54,61,.45)" } },
+        rightPriceScale: { borderVisible: false }, timeScale: { borderVisible: false }, handleScroll: false, handleScale: false });
+      const pts = (vals) => S.series.dates.map((d, i) => vals[i] == null ? { time: d } : { time: d, value: vals[i] });
+      const keep = [0, ...(S.range ? [S.range.low, S.range.high] : [])];   // 0R and the normal range always in view
+      const fit = (orig) => { const r = orig(); if (r && r.priceRange) { r.priceRange.minValue = Math.min(r.priceRange.minValue, ...keep);
+        r.priceRange.maxValue = Math.max(r.priceRange.maxValue, ...keep); } return r; };
+      strengthChart.addLineSeries({ color: "#d29922", lineWidth: 1, priceLineVisible: false, lastValueVisible: false, crosshairMarkerVisible: false,
+        autoscaleInfoProvider: fit }).setData(pts(S.series.working));
+      const line = strengthChart.addLineSeries({ color: "#c9d1d9", lineWidth: 2, priceLineVisible: false, lastValueVisible: true,
+        crosshairMarkerVisible: false, autoscaleInfoProvider: fit });
+      line.setData(pts(S.series.strength));
+      line.createPriceLine({ price: 0, color: "rgba(139,148,158,.7)", lineWidth: 1, lineStyle: 0, axisLabelVisible: false });
+      if (S.range) [S.range.low, S.range.high].forEach((p) => line.createPriceLine({ price: p, color: "rgba(139,148,158,.7)", lineWidth: 1,
+        lineStyle: 2, axisLabelVisible: true }));
+      strengthChart.timeScale().fitContent();
+    }).catch(() => { box.innerHTML = '<div class="msg">Chart couldn\'t load.</div>'; });
   }
   // Trend + today's tape (market.json "trend"): how the market is trending, and whether today's move is normal for it.
   function marketTrend() {

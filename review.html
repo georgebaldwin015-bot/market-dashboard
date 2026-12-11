@@ -111,7 +111,11 @@ closed plan trades (30 until 2 Dec 2026: over 50 it is steadier, and in the stra
 </tbody></table>
 <div class="sub" style="margin-top:6px">Bad / typical / good luck in which same-day setups got taken. About 30 condition rules were tried (index vs 200-day, breadth,
 volatility, 20-day trend, stocks near highs, setups working; for exit width, grades, size and risk); only these two held in every period. Changing the exit
-width by market, adding B in good markets and sizing by market all failed somewhere (backtest/conditions_study.py).</div></div>
+width by market, adding B in good markets and sizing by market all failed somewhere (backtest/conditions_study.py).</div>
+<div class="sub" style="margin-top:6px"><b>Strategy strength</b> (the Market tab, since 10 Dec 2026): how strong the strategy is right now. Setups working
+waits for trades to close, so it misses the winners still running. The strength line scores every A+ and A breakout 20 sessions after entry, or −1R if
+its 2× ADR stop was hit first, averages the last 50, and compares the reading with the backtest's days (2017–26: the middle 60% ran from +0.1R to
++0.6R). It's for reading the market, not a rule: A grades still switch on setups working.</div></div>
 
 <h2>6 · Which setups to take, how to enter, sectors (tested 6 Oct 2026)</h2>
 <div class="panel">Two out of three plan setups share their day with another, and the cash often can't take them all.
