@@ -417,7 +417,13 @@
     const pill = $("#cycle");
     pill.className = "pill " + (m.cycle || "unknown");
     pill.textContent = m.cycle_name || "Unknown";
-    $("#advice").textContent = m.advice || "";
+    // Tonight's plan is the header's one line of advice (George, 2026-12-15: "This is confusing"). The old line here
+    // ("Trade normally", "High confidence -- the best conditions for every grade") read the index alone and could
+    // contradict both. The A-grade switch (setups working) and the no-new-breakouts rule decide the plan, and the
+    // strategy strength reading (backtest.json) says how the strategy is doing. The index's own read stays in the pill.
+    const SW = d.setups_working || null, plan = (SW && SW.plan_today) || GROUPS.top;
+    const noBuys = !!(d.confidence && d.confidence.size === 0);
+    $("#advice").textContent = noBuys ? "No new breakouts tonight." : plan.length === 1 ? "A+ only tonight." : "A+ and A tonight.";
     const stat = (k, v) => v == null ? "" : `<span>${k} <b>${esc(v)}</b></span>`;
     $("#mstats").innerHTML = [
       stat("Index vs 200d", m.index_vs_200d_pct == null ? null : signed(m.index_vs_200d_pct, 1)),
@@ -427,10 +433,17 @@
       stat("Regime", m.regime),
       stat("As of", d.date),
     ].join("");
-    const c = d.confidence, conf = $("#conf");
-    if (c) {
-      conf.className = c.level; conf.style.display = "flex";
-      conf.innerHTML = `<b>${esc(c.label)}</b><span>${esc(c.advice)}</span>`;
+    const conf = $("#conf"), S = bt && bt.strength;
+    if (!bt) needBt();   // the strength reading arrives with backtest.json, then this redraws
+    const word = S ? { strong: "Strong", normal: "Normal", weak: "Weak" }[S.label] : null;
+    const rk = S && S.rank != null ? `, ${S.rank < 50 ? "bottom " + Math.max(1, Math.round(S.rank)) : "top " + Math.max(1, Math.round(100 - S.rank))}% of backtest days` : "";
+    const why = noBuys ? `The index is ${m.index_vs_200d_pct == null ? "10%+" : fmt(-m.index_vs_200d_pct, 1) + "%"} under its 200-day.`
+      : SW && SW.value != null ? `Breakouts ${SW.value >= SW.failing_below ? "working" : "failing"}: ${rfmt(SW.value)} a trade over the last ${SW.n} closed.` : "";
+    const strTxt = S && S.now != null ? ` Strategy strength ${rfmt(S.now)}${rk}.` : "";
+    if (why || strTxt) {
+      conf.className = noBuys ? "low" : word ? { Strong: "high", Normal: "normal", Weak: "low" }[word] : plan.length === 1 ? "selective" : "normal";
+      conf.style.display = "flex";
+      conf.innerHTML = `<b>${esc(word || (noBuys ? "Paused" : plan.length === 1 ? "Failing" : "Working"))}</b><span>${esc((why + strTxt).trim())}</span>`;
     }
     // Out of date once the session these setups are for has closed (next_session, sessions.py; 21:00 UTC is the
     // New York close in winter and an hour after it in summer). Older today.json files: after 4 days.
@@ -914,16 +927,17 @@
   // Strategy strength (George, 2026-12-10: "I effectively want to see how strong the strategy is at any given time"),
   // from backtest.json (app_backtest.strength_block, strategy_strength.py): the last 50 A+ and A breakouts, each scored
   // 20 sessions after entry or when it closed, day by day since the live record began, with setups working alongside.
+  // backtest.json, loaded once for the header's strength reading and the Market tab's chart (the Backtest tab loads
+  // it itself, with its own messages): then whatever shows it is redrawn.
+  function needBt() {
+    if (bt || btLoading) return;
+    btLoading = true;
+    fetch("backtest.json", { cache: "no-cache" }).then((r) => { if (!r.ok) throw 0; return r.json(); })
+      .then((d) => { bt = d; if (data) renderMarket(data); if (document.querySelector("#view-market.active")) renderMarket2(); })
+      .catch(() => {}).finally(() => { btLoading = false; });
+  }
   function strengthPanel() {
-    if (!bt) {   // backtest.json carries it: load it once, then redraw this tab
-      if (!btLoading) {
-        btLoading = true;
-        fetch("backtest.json", { cache: "no-cache" }).then((r) => { if (!r.ok) throw 0; return r.json(); })
-          .then((d) => { bt = d; if (document.querySelector("#view-market.active")) renderMarket2(); })
-          .catch(() => {}).finally(() => { btLoading = false; });
-      }
-      return "";
-    }
+    if (!bt) { needBt(); return ""; }   // backtest.json carries it: load it once, then redraw this tab
     const S = bt.strength;
     if (!S || !S.series || !S.series.dates.length) return "";
     const R = S.range, word = { strong: "Strong", normal: "Normal", weak: "Weak" }[S.label];
@@ -1045,7 +1059,7 @@
       if (!btLoading) {
         btLoading = true; el.innerHTML = '<div class="empty">Loading…</div>';
         fetch("backtest.json", { cache: "no-cache" }).then((r) => { if (!r.ok) throw 0; return r.json(); })
-          .then((d) => { bt = d; renderBacktest(); })
+          .then((d) => { bt = d; renderBacktest(); if (data) renderMarket(data); })
           .catch(() => { el.innerHTML = '<div class="empty">Backtest data appears after the next track-record run.</div>' + moreList(); })
           .finally(() => { btLoading = false; });
       }
