@@ -9,7 +9,7 @@ The market is in a defensive posture, with breadth reading 37% of the scanned un
 
 ## 1. Market Pulse
 
-Market cycle: **Bull** -- equal-weight universe index +0.8% vs its 200-day MA, 50-day MA +3.8% vs the 200-day. Trade normally.
+Market cycle: **Transition** -- equal-weight universe index -2.0% vs its 200-day MA, 50-day MA +3.7% vs the 200-day. Trade normally -- setups here averaged a little less but still paid.
 
 SPY close: 697.43 | 10-day MA: 722.16 | 20-day MA: 722.45
 
