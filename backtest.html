@@ -194,7 +194,7 @@ table.compact.tight th, table.compact.tight td { padding: 3px 3px !important; }
     <h2>Live Recommendations Track Record</h2>
     <p>What actually happened to the real tickers flagged by the Qullamaggie Momentum / Minervini
     screener (data/setup_history.jsonl) -- not backtest data. Legacy Bull Flag setups (screener retired 2026-08-12) are listed separately below the table
-    and are not in these totals. Auto-generated as of 2026-12-25T02:48:48Z; one row per ticker per Worth Watching
+    and are not in these totals. Auto-generated as of 2026-12-26T02:41:13Z; one row per ticker per Worth Watching
     cycle (its earliest flag on/after that cycle's reappearance on the shortlist, merged across
     systems if flagged by more than one that cycle -- see group_by_cycle()). A ticker that dropped
     off Worth Watching and later reappeared is graded as a new, separate setup rather than
@@ -202,8 +202,8 @@ table.compact.tight th, table.compact.tight td { padding: 3px 3px !important; }
     in R-multiples using the project's one
     mechanical stop rule (1x ADR initial stop, breakeven at 2R, trail at max(2x ADR, 7%)) walked forward
     against real daily prices -- not raw %-change, so a spike that later gave it all back is scored at
-    what the stop would have actually banked, not its peak. Fills are realistic: the fill day itself is checked on intraday bars (a stop hit after the fill that day counts), and a stop that price gaps through fills at the open, not at the stop. On the old daily-bar fills the same setups would total -56.21R. 9 additional flagged setup(s) were excluded (9 no flag price logged) -- checked against the &gt;20%-past-pivot rule George asked for (see build_live_track_record.py for the audit list). 124 flagged too recently to have a post-entry bar yet. Of the graded trades, the 133 that had also appeared on a daily Worth Watching shortlist (tracked since 2026-08-07) averaged -0.30R/trade vs -0.41R/trade for the 111 that hadn't.</p>
-    <p class="callout"><b>-84.60R</b> total if every one of these 244 setups had been taken exactly as flagged, sized to the project's standard risk (avg -0.35R/trade) -- 22 still open and marked to market, 222 closed (-110.04R realized, avg -0.50R/trade, 21% win rate).</p>
+    what the stop would have actually banked, not its peak. Fills are realistic: the fill day itself is checked on intraday bars (a stop hit after the fill that day counts), and a stop that price gaps through fills at the open, not at the stop. On the old daily-bar fills the same setups would total -57.21R. 9 additional flagged setup(s) were excluded (9 no flag price logged) -- checked against the &gt;20%-past-pivot rule George asked for (see build_live_track_record.py for the audit list). 123 flagged too recently to have a post-entry bar yet. Of the graded trades, the 133 that had also appeared on a daily Worth Watching shortlist (tracked since 2026-08-07) averaged -0.30R/trade vs -0.41R/trade for the 112 that hadn't.</p>
+    <p class="callout"><b>-85.60R</b> total if every one of these 245 setups had been taken exactly as flagged, sized to the project's standard risk (avg -0.35R/trade) -- 22 still open and marked to market, 223 closed (-111.04R realized, avg -0.50R/trade, 21% win rate).</p>
     <div class="table-wrap tw">
     <table data-fit="1">
     <thead><tr><th>Ticker</th><th>System</th><th>Flagged</th><th>Entry</th><th>Status</th><th>R</th><th>Worth Watching</th><th>Note</th></tr></thead>
@@ -215,7 +215,7 @@ table.compact.tight th, table.compact.tight td { padding: 3px 3px !important; }
             <td>$434.73</td>
             <td style="color:rgb(210,153,34);">Pivot Touched</td>
             <td style="color:rgb(140,144,152);">--</td>
-            <td title="2026-12-23">★ (1x)</td>
+            <td title="2026-12-23, 2026-12-24, 2026-12-24">★ (3x)</td>
             <td class="note">Pivot just touched -- not enough bars yet to simulate a fill</td>
         </tr><tr>
             <td><b>TKO</b></td>
@@ -278,7 +278,7 @@ table.compact.tight th, table.compact.tight td { padding: 3px 3px !important; }
             <td>$183.91</td>
             <td style="color:#f0883e;">Closed</td>
             <td style="color:#f0883e;">-1.00R</td>
-            <td title="2026-12-18, 2026-12-21, 2026-12-22, 2026-12-23">★ (4x)</td>
+            <td title="2026-12-18, 2026-12-21, 2026-12-22, 2026-12-23, 2026-12-24, 2026-12-24">★ (6x)</td>
             <td class="note">Stopped out at -1.00R -- loss</td>
         </tr><tr>
             <td><b>CRWD</b></td>
@@ -287,7 +287,7 @@ table.compact.tight th, table.compact.tight td { padding: 3px 3px !important; }
             <td>$241.10</td>
             <td style="color:rgb(140,144,152);">Expired</td>
             <td style="color:rgb(140,144,152);">--</td>
-            <td title="2026-12-17, 2026-12-18, 2026-12-21, 2026-12-22, 2026-12-23">★ (5x)</td>
+            <td title="2026-12-17, 2026-12-18, 2026-12-21, 2026-12-22, 2026-12-23, 2026-12-24, 2026-12-24">★ (7x)</td>
             <td class="note">Expired -- never touched its pivot and has since dropped off Worth Watching</td>
         </tr><tr>
             <td><b>MRNA</b></td>
@@ -296,7 +296,7 @@ table.compact.tight th, table.compact.tight td { padding: 3px 3px !important; }
             <td>$242.05</td>
             <td style="color:rgb(140,144,152);">Expired</td>
             <td style="color:rgb(140,144,152);">--</td>
-            <td title="2026-12-17, 2026-12-18, 2026-12-21, 2026-12-22, 2026-12-23">★ (5x)</td>
+            <td title="2026-12-17, 2026-12-18, 2026-12-21, 2026-12-22, 2026-12-23, 2026-12-24, 2026-12-24">★ (7x)</td>
             <td class="note">Expired -- never touched its pivot and has since dropped off Worth Watching</td>
         </tr><tr>
             <td><b>NTAP</b></td>
@@ -305,7 +305,7 @@ table.compact.tight th, table.compact.tight td { padding: 3px 3px !important; }
             <td>$190.74</td>
             <td style="color:rgb(88,166,255);">Open</td>
             <td style="color:#7ee787;">+0.86R</td>
-            <td title="2026-12-16, 2026-12-17, 2026-12-18, 2026-12-21, 2026-12-22, 2026-12-23">★ (6x)</td>
+            <td title="2026-12-16, 2026-12-17, 2026-12-18, 2026-12-21, 2026-12-22, 2026-12-23, 2026-12-24, 2026-12-24">★ (8x)</td>
             <td class="note">Still open -- +0.86R unrealized</td>
         </tr><tr>
             <td><b>TXN</b></td>
@@ -314,7 +314,7 @@ table.compact.tight th, table.compact.tight td { padding: 3px 3px !important; }
             <td>$290.88</td>
             <td style="color:rgb(88,166,255);">Open</td>
             <td style="color:rgb(190,194,200);">-0.10R</td>
-            <td title="2026-12-17, 2026-12-18, 2026-12-21, 2026-12-22, 2026-12-23">★ (5x)</td>
+            <td title="2026-12-17, 2026-12-18, 2026-12-21, 2026-12-22, 2026-12-23, 2026-12-24, 2026-12-24">★ (7x)</td>
             <td class="note">Still open, underwater -- -0.10R unrealized</td>
         </tr><tr>
             <td><b>PLTR</b></td>
@@ -323,7 +323,7 @@ table.compact.tight th, table.compact.tight td { padding: 3px 3px !important; }
             <td>$182.88</td>
             <td style="color:rgb(88,166,255);">Open</td>
             <td style="color:#7ee787;">+2.20R</td>
-            <td title="2026-12-16, 2026-12-17, 2026-12-18, 2026-12-21, 2026-12-22, 2026-12-23">★ (6x)</td>
+            <td title="2026-12-16, 2026-12-17, 2026-12-18, 2026-12-21, 2026-12-22, 2026-12-23, 2026-12-24, 2026-12-24">★ (8x)</td>
             <td class="note">Still open, working -- +2.20R unrealized</td>
         </tr><tr>
             <td><b>IQV</b></td>
@@ -359,7 +359,7 @@ table.compact.tight th, table.compact.tight td { padding: 3px 3px !important; }
             <td>$800.76</td>
             <td style="color:rgb(88,166,255);">Open</td>
             <td style="color:#f0883e;">-0.73R</td>
-            <td title="2026-12-09, 2026-12-09, 2026-12-10, 2026-12-10, 2026-12-10, 2026-12-11, 2026-12-11, 2026-12-14, 2026-12-14, 2026-12-14, 2026-12-14, 2026-12-15, 2026-12-15, 2026-12-15, 2026-12-16, 2026-12-17, 2026-12-18, 2026-12-21, 2026-12-22, 2026-12-23">★ (20x)</td>
+            <td title="2026-12-09, 2026-12-09, 2026-12-10, 2026-12-10, 2026-12-10, 2026-12-11, 2026-12-11, 2026-12-14, 2026-12-14, 2026-12-14, 2026-12-14, 2026-12-15, 2026-12-15, 2026-12-15, 2026-12-16, 2026-12-17, 2026-12-18, 2026-12-21, 2026-12-22, 2026-12-23, 2026-12-24, 2026-12-24">★ (22x)</td>
             <td class="note">Still open, underwater -- -0.73R unrealized</td>
         </tr><tr>
             <td><b>IDXX</b></td>
@@ -413,7 +413,7 @@ table.compact.tight th, table.compact.tight td { padding: 3px 3px !important; }
             <td>$161.28</td>
             <td style="color:rgb(88,166,255);">Open</td>
             <td style="color:#7ee787;">+3.06R</td>
-            <td title="2026-12-11, 2026-12-11, 2026-12-14, 2026-12-14, 2026-12-14, 2026-12-14, 2026-12-15, 2026-12-15, 2026-12-15, 2026-12-16, 2026-12-17, 2026-12-18, 2026-12-21, 2026-12-22, 2026-12-23">★ (15x)</td>
+            <td title="2026-12-11, 2026-12-11, 2026-12-14, 2026-12-14, 2026-12-14, 2026-12-14, 2026-12-15, 2026-12-15, 2026-12-15, 2026-12-16, 2026-12-17, 2026-12-18, 2026-12-21, 2026-12-22, 2026-12-23, 2026-12-24, 2026-12-24">★ (17x)</td>
             <td class="note">Still open, working -- +3.06R unrealized</td>
         </tr><tr>
             <td><b>PANW</b></td>
@@ -2262,7 +2262,7 @@ table.compact.tight th, table.compact.tight td { padding: 3px 3px !important; }
             <td class="note">Stopped out at -1.00R -- loss</td>
         </tr><tr>
             <td><b>META</b></td>
-            <td title="Qullamaggie Momentum">QM</td>
+            <td title="Qullamaggie Momentum">Both</td>
             <td>2026-09-24</td>
             <td>$777.59</td>
             <td style="color:#f0883e;">Closed</td>
@@ -2787,10 +2787,10 @@ table.compact.tight th, table.compact.tight td { padding: 3px 3px !important; }
             <td title="Trend Template">Minervini</td>
             <td>2026-09-02</td>
             <td>$63.30</td>
-            <td style="color:rgb(140,144,152);">Ungraded</td>
-            <td style="color:rgb(140,144,152);">--</td>
+            <td style="color:#f0883e;">Closed</td>
+            <td style="color:#f0883e;">-1.00R</td>
             <td title="">—</td>
-            <td class="note">Not enough price history yet to score against the rule</td>
+            <td class="note">Stopped out at -1.00R -- loss</td>
         </tr><tr>
             <td><b>MPC</b></td>
             <td title="Qullamaggie Momentum">Both</td>
@@ -4858,27 +4858,27 @@ table.compact.tight th, table.compact.tight td { padding: 3px 3px !important; }
     </table></div>
     </details>
     <h3>Hypothetical: breakeven at 2R vs 4R, then trail at 2x / 4x / 6x / 8x ADR</h3>
-    <p>The same 370 fills as the table above (same entry bar, entry price and 1x ADR
+    <p>The same 371 fills as the table above (same entry bar, entry price and 1x ADR
     initial stop, so 1R is identical), re-managed under an alternative rule: stop moves to
     breakeven once the high since entry reaches +2R or +4R, then trails k x ADR (ADR frozen at entry)
     below the highest high -- so each trail only starts lifting the stop once the peak
     is k ADR above breakeven. The stop is live from the fill, entry day included; later gap-downs
     fill at the open. R is realized if stopped, else marked to the latest close. Win rate counts
-    open trades at their mark. Entry days checked on intraday bars: 370 of 370 (370 on 30-min, 0 on 1-hour); 0 fell back to the daily bar, where any entry-day low under the stop counts (worst case). 26 were stopped on the entry day after the fill, 13 of them inside the fill's own bar (counted as stopped). Legacy bull flag (retired 2026-08-12; most of its rows
+    open trades at their mark. Entry days checked on intraday bars: 371 of 371 (371 on 30-min, 0 on 1-hour); 0 fell back to the daily bar, where any entry-day low under the stop counts (worst case). 26 were stopped on the entry day after the fill, 13 of them inside the fill's own bar (counted as stopped). Legacy bull flag (retired 2026-08-12; most of its rows
     come from the ungated 07-30/07-31 burst) is kept out of the Minervini + QM total. Not the live
     rule -- the main table above is.</p>
     <div class="table-wrap tw"><table data-fit="1">
     <thead><tr><th rowspan="2">Strategy</th><th rowspan="2">Trades</th><th rowspan="2">Main view</th><th colspan="4" style="text-align:center;">Breakeven at 2R</th><th colspan="4" style="text-align:center;">Breakeven at 4R</th></tr>
     <tr><th>2x ADR</th><th>4x ADR</th><th>6x ADR</th><th>8x ADR</th><th>2x ADR</th><th>4x ADR</th><th>6x ADR</th><th>8x ADR</th></tr></thead>
-    <tbody><tr><td>Minervini</td><td>211</td>
-            <td><span style="color:#f0883e;">-75.87R</span></td><td><span style="color:#f0883e;">-71.54R</span><div class="note" style="white-space:nowrap;">avg <span style="color:#f0883e;">-0.34R</span>
-            · win 29% · 16 open</div></td><td><span style="color:#f0883e;">-103.19R</span><div class="note" style="white-space:nowrap;">avg <span style="color:#f0883e;">-0.49R</span>
-            · win 18% · 19 open</div></td><td><span style="color:#f0883e;">-105.94R</span><div class="note" style="white-space:nowrap;">avg <span style="color:#f0883e;">-0.50R</span>
-            · win 13% · 23 open</div></td><td><span style="color:#f0883e;">-111.30R</span><div class="note" style="white-space:nowrap;">avg <span style="color:#f0883e;">-0.53R</span>
-            · win 11% · 24 open</div></td><td><span style="color:#f0883e;">-90.39R</span><div class="note" style="white-space:nowrap;">avg <span style="color:#f0883e;">-0.43R</span>
-            · win 19% · 20 open</div></td><td><span style="color:#f0883e;">-117.09R</span><div class="note" style="white-space:nowrap;">avg <span style="color:#f0883e;">-0.55R</span>
-            · win 19% · 21 open</div></td><td><span style="color:#f0883e;">-121.84R</span><div class="note" style="white-space:nowrap;">avg <span style="color:#f0883e;">-0.58R</span>
-            · win 14% · 25 open</div></td><td><span style="color:#f0883e;">-125.14R</span><div class="note" style="white-space:nowrap;">avg <span style="color:#f0883e;">-0.59R</span>
+    <tbody><tr><td>Minervini</td><td>212</td>
+            <td><span style="color:#f0883e;">-76.87R</span></td><td><span style="color:#f0883e;">-72.54R</span><div class="note" style="white-space:nowrap;">avg <span style="color:#f0883e;">-0.34R</span>
+            · win 29% · 16 open</div></td><td><span style="color:#f0883e;">-104.19R</span><div class="note" style="white-space:nowrap;">avg <span style="color:#f0883e;">-0.49R</span>
+            · win 18% · 19 open</div></td><td><span style="color:#f0883e;">-106.94R</span><div class="note" style="white-space:nowrap;">avg <span style="color:#f0883e;">-0.50R</span>
+            · win 13% · 23 open</div></td><td><span style="color:#f0883e;">-112.30R</span><div class="note" style="white-space:nowrap;">avg <span style="color:#f0883e;">-0.53R</span>
+            · win 11% · 24 open</div></td><td><span style="color:#f0883e;">-91.39R</span><div class="note" style="white-space:nowrap;">avg <span style="color:#f0883e;">-0.43R</span>
+            · win 19% · 20 open</div></td><td><span style="color:#f0883e;">-118.09R</span><div class="note" style="white-space:nowrap;">avg <span style="color:#f0883e;">-0.56R</span>
+            · win 19% · 21 open</div></td><td><span style="color:#f0883e;">-122.84R</span><div class="note" style="white-space:nowrap;">avg <span style="color:#f0883e;">-0.58R</span>
+            · win 14% · 25 open</div></td><td><span style="color:#f0883e;">-126.14R</span><div class="note" style="white-space:nowrap;">avg <span style="color:#f0883e;">-0.59R</span>
             · win 12% · 27 open</div></td></tr><tr><td>QM</td><td>33</td>
             <td><span style="color:#f0883e;">-8.73R</span></td><td><span style="color:#f0883e;">-9.57R</span><div class="note" style="white-space:nowrap;">avg <span style="color:#f0883e;">-0.29R</span>
             · win 30% · 4 open</div></td><td><span style="color:#f0883e;">-11.34R</span><div class="note" style="white-space:nowrap;">avg <span style="color:#f0883e;">-0.34R</span>
@@ -4888,15 +4888,15 @@ table.compact.tight th, table.compact.tight td { padding: 3px 3px !important; }
             · win 15% · 4 open</div></td><td><span style="color:#f0883e;">-15.96R</span><div class="note" style="white-space:nowrap;">avg <span style="color:#f0883e;">-0.48R</span>
             · win 15% · 5 open</div></td><td><span style="color:#f0883e;">-16.70R</span><div class="note" style="white-space:nowrap;">avg <span style="color:#f0883e;">-0.51R</span>
             · win 15% · 5 open</div></td><td><span style="color:#f0883e;">-13.72R</span><div class="note" style="white-space:nowrap;">avg <span style="color:#f0883e;">-0.42R</span>
-            · win 15% · 6 open</div></td></tr><tr><td><b>Minervini + QM</b></td><td>244</td>
-            <td><span style="color:#f0883e;">-84.60R</span></td><td><span style="color:#f0883e;">-81.11R</span><div class="note" style="white-space:nowrap;">avg <span style="color:#f0883e;">-0.33R</span>
-            · win 29% · 20 open</div></td><td><span style="color:#f0883e;">-114.53R</span><div class="note" style="white-space:nowrap;">avg <span style="color:#f0883e;">-0.47R</span>
-            · win 17% · 24 open</div></td><td><span style="color:#f0883e;">-118.02R</span><div class="note" style="white-space:nowrap;">avg <span style="color:#f0883e;">-0.48R</span>
-            · win 13% · 28 open</div></td><td><span style="color:#f0883e;">-120.40R</span><div class="note" style="white-space:nowrap;">avg <span style="color:#f0883e;">-0.49R</span>
-            · win 12% · 30 open</div></td><td><span style="color:#f0883e;">-109.65R</span><div class="note" style="white-space:nowrap;">avg <span style="color:#f0883e;">-0.45R</span>
-            · win 19% · 24 open</div></td><td><span style="color:#f0883e;">-133.05R</span><div class="note" style="white-space:nowrap;">avg <span style="color:#f0883e;">-0.55R</span>
-            · win 18% · 26 open</div></td><td><span style="color:#f0883e;">-138.54R</span><div class="note" style="white-space:nowrap;">avg <span style="color:#f0883e;">-0.57R</span>
-            · win 14% · 30 open</div></td><td><span style="color:#f0883e;">-138.86R</span><div class="note" style="white-space:nowrap;">avg <span style="color:#f0883e;">-0.57R</span>
+            · win 15% · 6 open</div></td></tr><tr><td><b>Minervini + QM</b></td><td>245</td>
+            <td><span style="color:#f0883e;">-85.60R</span></td><td><span style="color:#f0883e;">-82.11R</span><div class="note" style="white-space:nowrap;">avg <span style="color:#f0883e;">-0.34R</span>
+            · win 29% · 20 open</div></td><td><span style="color:#f0883e;">-115.53R</span><div class="note" style="white-space:nowrap;">avg <span style="color:#f0883e;">-0.47R</span>
+            · win 17% · 24 open</div></td><td><span style="color:#f0883e;">-119.02R</span><div class="note" style="white-space:nowrap;">avg <span style="color:#f0883e;">-0.49R</span>
+            · win 13% · 28 open</div></td><td><span style="color:#f0883e;">-121.40R</span><div class="note" style="white-space:nowrap;">avg <span style="color:#f0883e;">-0.50R</span>
+            · win 11% · 30 open</div></td><td><span style="color:#f0883e;">-110.65R</span><div class="note" style="white-space:nowrap;">avg <span style="color:#f0883e;">-0.45R</span>
+            · win 19% · 24 open</div></td><td><span style="color:#f0883e;">-134.05R</span><div class="note" style="white-space:nowrap;">avg <span style="color:#f0883e;">-0.55R</span>
+            · win 18% · 26 open</div></td><td><span style="color:#f0883e;">-139.54R</span><div class="note" style="white-space:nowrap;">avg <span style="color:#f0883e;">-0.57R</span>
+            · win 14% · 30 open</div></td><td><span style="color:#f0883e;">-139.86R</span><div class="note" style="white-space:nowrap;">avg <span style="color:#f0883e;">-0.57R</span>
             · win 13% · 33 open</div></td></tr><tr style="border-top:2px solid rgb(60,64,72);"><td style="color:rgb(140,144,152);">Legacy bull flag</td><td>126</td>
             <td><span style="color:#f0883e;">-39.78R</span></td><td><span style="color:#f0883e;">-26.74R</span><div class="note" style="white-space:nowrap;">avg <span style="color:#f0883e;">-0.21R</span>
             · win 30% · 0 open</div></td><td><span style="color:#f0883e;">-51.59R</span><div class="note" style="white-space:nowrap;">avg <span style="color:#f0883e;">-0.41R</span>
@@ -4906,15 +4906,15 @@ table.compact.tight th, table.compact.tight td { padding: 3px 3px !important; }
             · win 14% · 0 open</div></td><td><span style="color:#f0883e;">-68.70R</span><div class="note" style="white-space:nowrap;">avg <span style="color:#f0883e;">-0.55R</span>
             · win 14% · 0 open</div></td><td><span style="color:#f0883e;">-71.68R</span><div class="note" style="white-space:nowrap;">avg <span style="color:#f0883e;">-0.57R</span>
             · win 10% · 2 open</div></td><td><span style="color:#f0883e;">-75.74R</span><div class="note" style="white-space:nowrap;">avg <span style="color:#f0883e;">-0.60R</span>
-            · win 8% · 4 open</div></td></tr><tr><td>All</td><td>370</td>
-            <td><span style="color:#f0883e;">-124.38R</span></td><td><span style="color:#f0883e;">-107.85R</span><div class="note" style="white-space:nowrap;">avg <span style="color:#f0883e;">-0.29R</span>
-            · win 30% · 20 open</div></td><td><span style="color:#f0883e;">-166.12R</span><div class="note" style="white-space:nowrap;">avg <span style="color:#f0883e;">-0.45R</span>
-            · win 15% · 24 open</div></td><td><span style="color:#f0883e;">-172.90R</span><div class="note" style="white-space:nowrap;">avg <span style="color:#f0883e;">-0.47R</span>
-            · win 12% · 29 open</div></td><td><span style="color:#f0883e;">-184.18R</span><div class="note" style="white-space:nowrap;">avg <span style="color:#f0883e;">-0.50R</span>
-            · win 10% · 32 open</div></td><td><span style="color:#f0883e;">-163.84R</span><div class="note" style="white-space:nowrap;">avg <span style="color:#f0883e;">-0.44R</span>
-            · win 17% · 24 open</div></td><td><span style="color:#f0883e;">-201.75R</span><div class="note" style="white-space:nowrap;">avg <span style="color:#f0883e;">-0.55R</span>
-            · win 17% · 26 open</div></td><td><span style="color:#f0883e;">-210.22R</span><div class="note" style="white-space:nowrap;">avg <span style="color:#f0883e;">-0.57R</span>
-            · win 13% · 32 open</div></td><td><span style="color:#f0883e;">-214.60R</span><div class="note" style="white-space:nowrap;">avg <span style="color:#f0883e;">-0.58R</span>
+            · win 8% · 4 open</div></td></tr><tr><td>All</td><td>371</td>
+            <td><span style="color:#f0883e;">-125.38R</span></td><td><span style="color:#f0883e;">-108.85R</span><div class="note" style="white-space:nowrap;">avg <span style="color:#f0883e;">-0.29R</span>
+            · win 29% · 20 open</div></td><td><span style="color:#f0883e;">-167.12R</span><div class="note" style="white-space:nowrap;">avg <span style="color:#f0883e;">-0.45R</span>
+            · win 15% · 24 open</div></td><td><span style="color:#f0883e;">-173.90R</span><div class="note" style="white-space:nowrap;">avg <span style="color:#f0883e;">-0.47R</span>
+            · win 12% · 29 open</div></td><td><span style="color:#f0883e;">-185.18R</span><div class="note" style="white-space:nowrap;">avg <span style="color:#f0883e;">-0.50R</span>
+            · win 10% · 32 open</div></td><td><span style="color:#f0883e;">-164.84R</span><div class="note" style="white-space:nowrap;">avg <span style="color:#f0883e;">-0.44R</span>
+            · win 17% · 24 open</div></td><td><span style="color:#f0883e;">-202.75R</span><div class="note" style="white-space:nowrap;">avg <span style="color:#f0883e;">-0.55R</span>
+            · win 17% · 26 open</div></td><td><span style="color:#f0883e;">-211.22R</span><div class="note" style="white-space:nowrap;">avg <span style="color:#f0883e;">-0.57R</span>
+            · win 13% · 32 open</div></td><td><span style="color:#f0883e;">-215.60R</span><div class="note" style="white-space:nowrap;">avg <span style="color:#f0883e;">-0.58R</span>
             · win 11% · 37 open</div></td></tr></tbody>
     </table></div>
     <div class="table-wrap tw" style="margin-top:12px;"><table data-fit="1">
@@ -5793,6 +5793,14 @@ table.compact.tight th, table.compact.tight td { padding: 3px 3px !important; }
             <td class="note" style="white-space:nowrap;">30-min bars</td>
             <td><span style="color:#f0883e;">-1.00R</span></td>
             <td><span style="color:#f0883e;">-1.00R</span><div class="note" style="white-space:nowrap;">stopped 2026-11-02 @ $294.22</div></td><td><span style="color:#f0883e;">-1.00R</span><div class="note" style="white-space:nowrap;">stopped 2026-11-02 @ $294.22</div></td><td><span style="color:#f0883e;">-1.00R</span><div class="note" style="white-space:nowrap;">stopped 2026-11-02 @ $294.22</div></td><td><span style="color:#f0883e;">-1.00R</span><div class="note" style="white-space:nowrap;">stopped 2026-11-02 @ $294.22</div></td><td><span style="color:#f0883e;">-1.00R</span><div class="note" style="white-space:nowrap;">stopped 2026-11-02 @ $294.22</div></td><td><span style="color:#f0883e;">-1.00R</span><div class="note" style="white-space:nowrap;">stopped 2026-11-02 @ $294.22</div></td><td><span style="color:#f0883e;">-1.00R</span><div class="note" style="white-space:nowrap;">stopped 2026-11-02 @ $294.22</div></td><td><span style="color:#f0883e;">-1.00R</span><div class="note" style="white-space:nowrap;">stopped 2026-11-02 @ $294.22</div></td>
+        </tr><tr>
+            <td><b>BALL</b></td>
+            <td style="white-space:nowrap;">Minervini</td>
+            <td style="white-space:nowrap;">2026-10-22</td>
+            <td>$64.42</td>
+            <td class="note" style="white-space:nowrap;">30-min bars</td>
+            <td><span style="color:#f0883e;">-1.00R</span></td>
+            <td><span style="color:#f0883e;">-1.00R</span><div class="note" style="white-space:nowrap;">stopped 2026-10-28 @ $63.01</div></td><td><span style="color:#f0883e;">-1.00R</span><div class="note" style="white-space:nowrap;">stopped 2026-10-28 @ $63.01</div></td><td><span style="color:#f0883e;">-1.00R</span><div class="note" style="white-space:nowrap;">stopped 2026-10-28 @ $63.01</div></td><td><span style="color:#f0883e;">-1.00R</span><div class="note" style="white-space:nowrap;">stopped 2026-10-28 @ $63.01</div></td><td><span style="color:#f0883e;">-1.00R</span><div class="note" style="white-space:nowrap;">stopped 2026-10-28 @ $63.01</div></td><td><span style="color:#f0883e;">-1.00R</span><div class="note" style="white-space:nowrap;">stopped 2026-10-28 @ $63.01</div></td><td><span style="color:#f0883e;">-1.00R</span><div class="note" style="white-space:nowrap;">stopped 2026-10-28 @ $63.01</div></td><td><span style="color:#f0883e;">-1.00R</span><div class="note" style="white-space:nowrap;">stopped 2026-10-28 @ $63.01</div></td>
         </tr><tr>
             <td><b>MRK</b></td>
             <td style="white-space:nowrap;">Minervini</td>
